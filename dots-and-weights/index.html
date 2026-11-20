@@ -50,7 +50,7 @@ select { border: 1.5px solid var(--rule); background: var(--panel); border-radiu
 .count { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 #rounds { min-width: 13.5em; display: inline-block; }
 #state { min-width: 17.5em; justify-content: center; }
-.grid { display: grid; grid-template-columns: minmax(290px, 390px) minmax(0, 1fr) minmax(270px, 330px); gap: 14px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(290px, 390px) minmax(0, 1fr) minmax(290px, 330px); gap: 14px; align-items: start; }
 @media (max-width: 1180px) { .grid { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); } .inspect { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px 14px; min-width: 0; }
@@ -95,7 +95,11 @@ details.legend ul { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 5p
 .grp { display: inline-flex; align-items: center; gap: 6px; }
 .presetbox { display: inline-flex; align-items: center; gap: 6px; }
 .tour { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--panel); border: 2px solid var(--navy); border-radius: 12px;
-  padding: 10px 14px 12px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15, 25, 45, 0.12); max-height: 46vh; overflow-y: auto; }
+  padding: 10px 14px 12px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15, 25, 45, 0.12); max-height: 46vh; display: flex; flex-direction: column; overflow: hidden; }
+/* only the step's text scrolls when it is too long for the panel; the chapter menu and the Back / Next buttons stay put */
+.tour > * { flex: none; }
+.tour > .tourbody { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.tour > .tourend { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 16; background: var(--bg); }
 .tourhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .tourhead #tourexit { margin-left: auto; }
@@ -137,6 +141,65 @@ tr.focus { outline-offset: 0; box-shadow: none !important; background: color-mix
 #toast.show { opacity: 1; }
 .muted { color: var(--muted); }
 .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+
+/* weight rows: the numbers on one line, a full-width slider (with − and + buttons) under them */
+.wgrid { margin-top: 6px; font-size: 0.88rem; }
+.whead, .wline { display: grid; grid-template-columns: minmax(2.4em, 1fr) 4.8em 5.5em 4.2em; gap: 0 4px; align-items: center; }
+.whead { padding: 0 3px 3px; border-bottom: 1px solid var(--soft); }
+.whead .label { font-size: 0.68rem; letter-spacing: 0.04em; }
+.wgrid .n { font-family: var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wrow { padding: 5px 3px 6px; border-bottom: 1px solid var(--soft); border-radius: 6px; }
+.wval { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.wnum { width: 4.3em; border: 1.5px solid var(--rule); background: var(--panel); border-radius: 6px; padding: 2px 3px; font-family: var(--mono); font-size: 0.84rem; text-align: right; }
+.wnum:disabled { opacity: 0.6; }
+.chg { font-size: 0.68rem; color: var(--navy); width: 0.9em; text-align: center; flex: none; }
+.wslide { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.wslide input[type=range] { flex: 1 1 auto; min-width: 60px; margin: 0; accent-color: var(--navy); }
+.stepb { min-width: 2.1em; padding: 1px 0; line-height: 1.35; font-weight: 600; }
+.wtotal { display: flex; justify-content: space-between; padding: 6px 3px 0; border-top: 2px solid var(--ink); font-weight: 600; }
+.wrow.focus { outline-offset: 0; box-shadow: none !important; background: color-mix(in srgb, var(--navy) 9%, transparent); }
+/* try a nudge: a tick box above the rows; while it is on, each slider has a ▼ and a ▲ button showing the surprise that nudge would give */
+.nudgebar { padding: 5px 8px 6px; margin-bottom: 6px; border: 1.5px solid var(--rule); border-radius: 8px; }
+.nudgebar label { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); cursor: pointer; }
+.nudgebar .hint { margin: 4px 0 0; }
+.nudgebar .hint b { font-family: var(--mono); color: var(--ink); }
+.nb { font-family: var(--mono); font-variant-numeric: tabular-nums; padding: 3px 5px; min-width: 4.9em; white-space: nowrap; }
+/* tour: progress, colour key, goal and action lines, end screen */
+.tourbar { height: 4px; border-radius: 2px; background: var(--soft); margin: -2px 0 8px; overflow: hidden; }
+.tourbar i { display: block; height: 100%; width: 0; background: var(--navy); transition: width 0.3s; }
+.tourkey { display: inline-flex; flex-wrap: wrap; gap: 2px 14px; margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+.tourkey > span { white-space: nowrap; }
+.tourhead #tourexit { margin-left: 0; }
+.sw.pos { background: var(--pos); } .sw.neg { background: var(--neg); } .sw.blue { background: var(--blue); } .sw.orange { background: var(--orange); }
+.tourtext p.goal::before, .tourtext p.do::before, .tourdone p.do::before { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; margin-right: 0.6em; }
+.tourtext p.goal::before { content: "Goal"; color: var(--muted); }
+.tourtext p.do, .tourdone p.do { padding: 4px 10px; border-left: 4px solid var(--navy); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--navy) 7%, transparent); }
+.tourtext p.do::before, .tourdone p.do::before { content: "Do this"; color: var(--navy); }
+/* on a wide screen the notice sits beside the step's text instead of under it, so the tour panel stays short */
+@media (min-width: 1100px) { .tourbody { display: grid; grid-template-columns: minmax(0, 78ch) minmax(0, 70ch); gap: 0 22px; align-items: start; } .tourbody .tourdone { margin-top: 6px; } }
+.wnum { -moz-appearance: textfield; appearance: textfield; }
+.wnum::-webkit-outer-spin-button, .wnum::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.waithint { margin: 6px 0 0; }
+.waithint.gated { min-height: 1.4em; }
+.narrownote { display: none; }
+@media (max-width: 760px) {
+  .tour.first .narrownote { display: block; }
+  .tour { max-height: 62vh; padding: 8px 10px 10px; }
+  .tourhead > .label { display: none; }
+  .tourhead #tourchap { flex: 1 1 100%; min-width: 0; }
+  .tourkey { order: 5; margin-left: 0; font-size: 0.74rem; gap: 0 10px; }
+  .tourhead #tourexit { margin-left: auto; }
+}
+.tourend h3 { font-family: var(--display); font-size: 1.15rem; margin: 4px 0 6px; color: var(--navy); }
+.tourend p { margin: 6px 0; max-width: 78ch; }
+.tourend #tournote { flex: 1 1 260px; min-width: 0; border: 1.5px solid var(--rule); background: var(--soft); border-radius: 8px; padding: 5px 8px; font-family: var(--mono); font-size: 0.8rem; }
+/* fingers need bigger targets than mouse pointers */
+@media (pointer: coarse) {
+  .wslide input[type=range] { height: 34px; }
+  .stepb, .nb { min-height: 38px; min-width: 38px; }
+  .wnum { padding: 6px 3px; }
+  .btn.small { padding: 6px 11px; }
+}
 </style>
 
 </head>
@@ -158,20 +221,37 @@ tr.focus { outline-offset: 0; box-shadow: none !important; background: color-mix
   </div>
 </header>
 <section id="tour" class="tour" hidden aria-labelledby="tourch">
+  <div class="tourbar" id="tourbar" role="progressbar" aria-label="Progress through the tour" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div class="tourhead">
     <span class="label">Guided tour</span>
     <select id="tourchap" aria-label="Chapter"></select>
     <span class="count" id="tourn"></span>
+    <span class="tourkey" aria-label="Colour key">
+      <span><span class="sw pos"></span> positive <span class="sw neg"></span> negative: boxes and lines</span>
+      <span><span class="sw blue"></span> blue <span class="sw orange"></span> orange: dots and prediction</span>
+    </span>
     <button id="tourexit" class="btn small">Leave the tour</button>
   </div>
+  <p class="hint narrownote">On a phone this works, but it is cramped: the board, the network and the sliders don't fit on one screen, so you'll be scrolling between them. A laptop is much easier.</p>
   <h2 id="tourch" class="visually-hidden">Guided tour</h2>
-  <div id="tourtext" class="tourtext"></div>
-  <div id="tourdone" class="tourdone" hidden></div>
-  <div class="tournav">
+  <div class="tourbody">
+    <div id="tourtext" class="tourtext"></div>
+    <div id="tourdone" class="tourdone" hidden></div>
+  </div>
+  <div class="tournav" id="tournav">
     <button id="tourback" class="btn">Back</button>
     <button id="tournext" class="btn primary">Next</button>
-    <span id="tourwait" class="hint"></span>
     <button id="tourskip" class="linkbtn">Skip this step</button>
+  </div>
+  <p id="tourwait" class="hint waithint"></p>
+  <div id="tourend" class="tourend" hidden>
+    <h3>You’ve finished the tour.</h3>
+    <p id="tourendmsg"></p>
+    <div class="row"><input id="tournote" type="text" readonly aria-label="Completion note"><button id="tournotecopy" class="btn small">Copy the note</button></div>
+    <div class="tournav">
+      <button id="tourexplore" class="btn primary">Explore freely</button>
+      <button id="tourreturn" class="btn">Back into the tour</button>
+    </div>
   </div>
 </section>
 
@@ -197,10 +277,10 @@ tr.focus { outline-offset: 0; box-shadow: none !important; background: color-mix
     </div>
     <div class="notice" id="deletednote" hidden>The practice dots are gone. The network still gives an answer for any spot you click: nothing about the dots was stored in it, only the weights. Training is off until you bring them back.</div>
     <div class="scores" id="scorebox" aria-live="polite">
-      <div><span id="scorelbl">Practice dots</span>: <span data-grp="train">surprise <b id="trS">–</b> · </span><b id="trR">–</b> right</div>
+      <div><span id="scorelbl">Practice dots</span>: <span data-grp="score">surprise <b id="trS">–</b> · </span><b id="trR">–</b> right</div>
       <div id="teLine" hidden>Held-back test dots: surprise <b id="teS">–</b> · <b id="teR">–</b> right</div>
     </div>
-    <canvas id="chart" data-grp="train" aria-label="Surprise over rounds of practice"></canvas>
+    <canvas id="chart" data-grp="score" aria-label="Surprise over rounds of practice"></canvas>
   </section>
 
   <section class="card" aria-labelledby="h-net">
@@ -239,7 +319,7 @@ tr.focus { outline-offset: 0; box-shadow: none !important; background: color-mix
       <summary>How to read the screen</summary>
       <ul>
         <li><b>Boxes are neurons; their colour is activation</b> (a number between −1 and 1): <span class="sw pos" style="background:var(--pos)"></span> positive, <span class="sw neg" style="background:var(--neg)"></span> negative, pale near zero. Activation changes with every spot you pick.</li>
-        <li><b>Lines are connection weights.</b> Thicker means bigger. <span class="sw pos" style="background:var(--pos)"></span> solid lines are positive (the activation pushes the next neuron the same way); <span class="sw neg" style="background:var(--neg)"></span> dashed lines are negative (it pushes the opposite way). Weights change only while it trains, or when you set them by hand.</li>
+        <li><b>Lines are connection weights.</b> Thicker means bigger. <span class="sw pos" style="background:var(--pos)"></span> solid lines are positive (the activation pushes the next neuron the same way); <span class="sw neg" style="background:var(--neg)"></span> dashed lines are negative (it pushes the opposite way). Weights change only while it trains, or when you set them by hand. A small ▲ or ▼ beside a weight in this panel shows which way the most recent practice moved it.</li>
         <li><span class="sw" style="background:var(--blue)"></span> <span class="sw" style="background:var(--orange)"></span> Blue and orange mean a colour: the dots' true colours, and the <b>prediction</b>, which is the output neuron's activation interpreted as a chance of blue.</li>
         <li><b>Surprise</b> measures how surprised the network is by a dot's true colour. 0 means it was sure and right; 1.0 is a coin flip; big numbers mean confidently wrong. Training nudges every weight to lower the average surprise on the practice dots.</li>
       </ul>
@@ -501,132 +581,218 @@ function decodeState(code) {
 <script>
 // ---- Dots and Weights: the guided tour ----
 // Edit the wording freely. Each step has:
-//   t       what the student reads (HTML allowed)
+//   t       what the student reads (HTML allowed). <p class="goal"> gets a "Goal" label; <p class="do"> gets a "Do this" label and a bar,
+//           so the thing to do is easy to find
 //   target  CSS selector(s) to highlight; the first one gets the badge
 //   badge   the badge's text (default "Here")
-//   show    which groups of controls are visible (train, arch, maps, data, extras, tools, preset, compare, uniform)
-//   setup   runs when the step opens (only chapter openers load a new setup)
+//   show    which groups of controls are visible (train, score, nudge, arch, maps, data, extras, tools, preset, compare, uniform);
+//           'train' brings 'score' (the surprise readout and chart) with it
+//   setup   runs when the step opens (chapter openers load a new setup; the Practice-once step of chapter 3 also puts the weights back to 0)
 //   check   if present, Next unlocks once it returns true
+//   hint    while Next is locked: a function of the current state that says what is still missing
+//           (without one, the student sees "Do the highlighted step to go on.")
 //   notice  shown once the check passes; can be a function of the current state
 //   reserve for a notice that is a function: the longest version, used to reserve space so the page doesn't jump
-const W1 = (l, j, i) => `.calc tr:has(#w-${l}-${j}-${i})`;
-const B1 = (l, j) => `.calc tr:has(#b-${l}-${j})`;
+//   nudgeOpen  open the "Try a nudge" box in the right-hand panel for this step
+// Each chapter belongs to a part (1 or 2). PARTS labels the two groups in the chapter menu; the times are estimates.
+const PARTS = [{ label: 'Part 1 · about 30 minutes' }, { label: 'Part 2 · about 25 minutes' }];
+const W1 = (l, j, i) => `.wrow:has(#w-${l}-${j}-${i})`;
+const B1 = (l, j) => `.wrow:has(#b-${l}-${j})`;
 const NODE = (l, j) => `#net .node[data-l="${l}"][data-j="${j}"]`;
 const LAYER = l => `#net .node[data-l="${l}"]`;
-const ALL = ['train', 'maps', 'arch', 'data', 'extras', 'tools', 'preset', 'compare', 'uniform'];
+const ALL = ['train', 'score', 'nudge', 'maps', 'arch', 'data', 'extras', 'tools', 'preset', 'compare', 'uniform'];
+const VIO = '<span class="sw pos"></span>', GRN = '<span class="sw neg"></span>'; // colour swatches for the text
+
+// Hints for locked steps. Each returns a short sentence about what is still missing.
+const plural = (n, one, many) => (n === 1 ? one : many);
+const OUT_FIRST = 'Click the output neuron (the box just left of the dashed prediction box) to get its numbers back in the panel on the right.';
+const scoreHint = a => `${a.pct(a.right())} right so far: ${a.wrong()} ${plural(a.wrong(), 'dot still has', 'dots still have')} an ×.`;
+const roundsHint = (n, extra = '') => a => (a.rounds === 0 && !a.playing ? 'Press Train (top of the page) to go on.' : `${a.rounds} ${plural(a.rounds, 'round', 'rounds')} of practice so far. Next unlocks at ${n}${extra}.`);
 
 const Y_NOTICE_ALL = `<p>The line turned. Now being higher up on the board (a larger y coordinate), as well as being further right (a larger x coordinate), pushes toward a more confident blue prediction.</p><p>The × marks are gone: the network now gets right the dots it used to get wrong.</p>`;
 const Y_NOTICE_SOME = `<p>The line turned. Now being higher up on the board (a larger y coordinate), as well as being further right (a larger x coordinate), pushes toward a more confident blue prediction.</p><p>There are fewer × marks than before.</p>`;
 
+// Chapter 3, after the first round of practice. From all zeros the first round always moves x down and y up; the second version
+// covers a student who changed the numbers by hand before pressing Practice once.
+const MOVED_LEAD = `<p>Look at the panel on the right. The <b>Try a nudge</b> buttons are gone, and next to each number a ▲ or ▼ now shows which way that round of practice moved it. The line under the rows says how far.</p>`;
+const MOVED_SAME = MOVED_LEAD + `<p>The x weight went down and the y weight went up: the same directions the buttons sent you in.</p>`;
+const MOVED_OTHER = MOVED_LEAD + `<p>Each number moved in whichever direction lowers the surprise from where it stood.</p>`;
+
 const TOUR = [
-  { ch: 'Watch a network learn', steps: [
+  { ch: 'Watch a network learn', part: 1, steps: [
     { setup: a => a.load({ dataset: 'spiral', hidden: [8, 8], feats: ['x', 'y', 'sinx', 'siny'] }, { maps: true }), show: ['train', 'maps'], target: '#play', badge: 'Press Train',
       t: `<p>This is a small <b>neural network</b>. The dots on the board on the left come in two colours, arranged in two interlocking spirals. The network is going to learn to predict, for any spot on the board, whether a dot there would be blue or orange.</p>
           <p>Nobody will tell it the rule. Instead it <b>practises</b>. It makes a guess about the colour of some of the practice dots (about 10 at a time), checks how far off it was, and nudges its internal settings so it would do a little better. Then it does that again, hundreds of times.</p>
-          <p>Press the <b>Train</b> button at the top of the page and watch.</p>`,
+          <p class="do">Press the <b>Train</b> button at the top of the page and watch.</p>
+          <p class="hint">The tour has two parts: about 30 minutes, then about 25. Your place is saved in this browser, so you can stop and come back.</p>`,
       check: a => a.rounds >= 400 || (a.rounds >= 120 && a.right() >= 0.95),
+      hint: a => (a.rounds === 0 && !a.playing ? 'Press Train (top of the page) to go on.' : `${a.rounds} rounds of practice so far. Next unlocks once it has traced the spirals, usually within 300 rounds.`),
       notice: `<p>The shading on the board is now the network's prediction for every spot, and it traces the spirals. Nobody programmed that in: the network found its way to internal settings that do a good job of predicting the pattern, by repeatedly guessing, checking, and nudging. Press <b>Pause</b> (the same button) whenever you like, then <b>Next</b>.</p>` },
     { show: ['train', 'maps'], target: LAYER(0), badge: 'Input neurons',
       t: `<p><b>The parts, one at a time.</b> The column of boxes on the left of the network diagram are its <b>input neurons</b>. Each neuron has an <b>activation</b>: a number that can be positive or negative, and in this network always stays between −1 and 1. The input neurons' activations are set by the dot being fed into the network: by where it is on the board.</p>` },
     { show: ['train', 'maps'], target: LAYER(1), badge: 'Hidden neurons',
       t: `<p>The boxes in the middle are <b>hidden neurons</b>, and the single box after them is the <b>output neuron</b>.</p>
-          <p>Each box's picture is a map of the board: the colour at each spot shows the neuron's activation if a dot at that spot were fed into the network. <b>Violet</b> means positive activation, <b>green</b> negative, pale near zero.</p>` },
+          <p>Each box's picture is a map of the board: the colour at each spot shows the neuron's activation if a dot at that spot were fed into the network. ${VIO} <b>Violet</b> means positive activation, ${GRN} <b>green</b> negative, pale near zero.</p>` },
     { show: ['train', 'maps'], target: '#predbox', badge: 'The prediction',
-      t: `<p>The lines between the boxes are <b>connection weights</b>. Each one sets how strongly, and in which direction, one neuron's activation pushes the next neuron's activation up or down. Thicker lines are bigger weights. Violet solid lines push the next neuron the same way as the activation; green dashed lines push it the opposite way.</p>
+      t: `<p>The lines between the boxes are <b>connection weights</b>. Each one sets how strongly, and in which direction, one neuron's activation pushes the next neuron's activation up or down. Thicker lines are bigger weights. ${VIO} Violet solid lines push the next neuron the same way as the activation; ${GRN} green dashed lines push it the opposite way.</p>
           <p>The dashed box on the far right is the <b>prediction</b>. It isn't a neuron: it interprets the output neuron's activation as a guess about colour. Its map is the same as the shading on the board.</p>` },
     { show: ['train', 'maps'],
-      t: `<p>Here's the plan for the rest of the tour:</p><ol><li>Start with the simplest possible network, and set its connection weights yourself.</li><li>Move to patterns that need more neurons, still set by hand.</li><li>Then hand the job to a procedure that sets the weights itself. That's what you just watched.</li></ol><p>By the end you'll know what every part of this screen means.</p>` },
+      t: `<p>Here's the plan for the rest of the tour.</p>
+          <p><b>Part 1</b> (about 30 minutes):</p><ol><li>Start with the simplest possible network, and set its connection weights yourself.</li><li>Then watch a procedure set the same weights, and see how it decides which way to change each one. That's a small version of what you just watched.</li></ol>
+          <p><b>Part 2</b> (about 25 minutes):</p><ol start="3"><li>Move to patterns that need more neurons, first set by hand.</li><li>Then hand those to the procedure too.</li></ol>
+          <p>By the end you'll know what every part of this screen means.</p>` },
   ] },
 
-  { ch: 'Setting a network by hand', steps: [
+  { ch: 'Setting a network by hand', part: 1, steps: [
     { setup: a => a.load({ dataset: 'blobs', hidden: [] }, { weights: { W: [[[0, 0]]], b: [[0]] } }), show: [], target: '#plot', badge: 'The board',
-      t: `<p>Here are 200 dots on the board. Each has a <b>position</b> and a <b>colour</b>, and the two go together: the blue dots are up and to the right, the orange ones down and to the left.</p>
+      t: `<p>Here are 100 dots on the board. Each has a <b>position</b> and a <b>colour</b>, and the two go together: the blue dots are up and to the right, the orange ones down and to the left.</p>
           <p>You're going to set up a network that predicts a dot's colour from its position. This network is as small as possible: two <b>input neurons</b> connected straight to one <b>output neuron</b>. You'll set it by hand.</p>` },
     { show: [], target: '#plot', badge: 'Click a dot',
-      t: `<p><b>Click any dot on the board</b> (on the left). The ring marks the spot you picked. Everything in the middle and on the right now shows what the network does with that one spot.</p>`,
-      check: a => a.clicks >= 1 },
+      t: `<p class="do"><b>Click any dot on the board</b> (on the left).</p><p>The ring marks the spot you picked. Everything in the middle and on the right now shows what the network does with that one spot.</p>`,
+      check: a => a.clicks >= 1, hint: () => 'Click a dot on the board to go on.' },
     { show: [], target: LAYER(0), badge: 'Input neurons',
       t: `<p>These two boxes are the <b>input neurons</b>. Input neurons are neurons whose activation is set by the world rather than by other neurons. Here their activation is set by the dot's position: <b>x</b>'s activation by how far right the dot is, and <b>y</b>'s by how far up it is. Both run from −1 to 1, so an activation can be negative (left of centre, or below it) as well as positive.</p>
           <p>This is a simple code, activation = coordinate, but it's a choice the network's designer made; the position could have been encoded other ways.</p>
-          <p>Click three or four dots in different places and watch these two numbers change.</p>`,
-      check: a => a.clicks >= 4 },
+          <p class="do">Click three or four dots in different places and watch these two numbers change.</p>`,
+      check: a => a.clicks >= 4, hint: a => `${a.clicks} of 4 clicks on the board so far.` },
     { show: [], target: [NODE(1, 0), '#predbox'], badge: 'Output neuron',
-      t: `<p>This box is the <b>output neuron</b>. Its activation, like every neuron's here, is a number between −1 and 1. It's interpreted, in the dashed <b>prediction</b> box to its right, as the chance that a dot at this spot is blue.</p>
+      t: `<p>This box is the <b>output neuron</b>. Its activation, like every neuron's here, is a number between −1 and 1. The dashed <b>prediction</b> box to its right reads that number as the chance that a dot at this spot is blue: −1 means a 0% chance of blue, 0 means 50%, +1 means 100%.</p>
           <p>Right now the prediction is 50% for every spot. The output neuron's activation doesn't depend on the input neurons at all: both connections have weight 0, so no signal from either input neuron reaches it. At exactly 50% it's a toss-up, so it gets no dots right; every dot has an ×.</p>` },
-    { show: [], target: '#neuron', badge: 'What sets its activation',
-      t: `<p>The panel on the right shows <b>what sets the output neuron's activation</b> for the spot you picked. Each input neuron <b>pushes</b> on the output neuron's activation level, up or down: how hard, and in which direction, is the input neuron's activation times the <b>weight</b> of their connection. The <b>bias</b> is a constant extra push. The table adds up the pushes into a total.</p>
-          <p>The total push can be any size, but in this network a neuron's activation is kept between −1 and 1. So the total goes through a <b>bending function</b>: small totals pass through almost unchanged, and bigger ones get squeezed, closer and closer to 1 (or −1) but never past it. Beyond a total of about 2, extra push barely changes the final activation level.</p>
-          <p>Then the prediction box interprets the output neuron's activation level as a probabilistic prediction about the dot's colour: −1 means a 0% chance of blue, 0 means 50%, +1 means 100%.</p>` },
-    { show: [], target: W1(1, 0, 0), badge: 'Weight on x',
-      t: `<p>In that panel, drag the slider for the <b>weight on x</b> up to about <b>2</b>.</p>`,
+    { show: [], target: '#neuron', badge: 'The sums',
+      t: `<p>The panel on the right shows the sums behind the output neuron's activation, for the spot you picked. There is one row for each input neuron: its activation, times the <b>weight</b> of its connection, is its <b>push</b> on the output neuron's activation, up or down. Right now both weights are 0, so both pushes are 0.</p>
+          <p>The pushes add up to a total, and the line under the table turns that total into the output neuron's activation. You'll see how in a few steps, and that's when the <b>bias</b> row comes in too. First, a weight.</p>` },
+    { show: [], target: W1(1, 0, 0), badge: 'x weight',
+      t: `<p class="goal">Most of the blue dots are on the right. Get the network to predict blue over there.</p>
+          <p class="do">In the panel on the right, drag the slider for the <b>x weight</b> up to about <b>2</b>. (The − and + buttons move it a little at a time, or you can type a number in its box.)</p>`,
       check: a => a.w(1, 0, 0) >= 1.5,
-      notice: `<p>Click a dot on the right side of the board, then one on the left. On the right, x's activation is positive, so through a positive weight it pushes the output neuron's activation up, and the prediction toward blue. On the left it pushes toward orange.</p><p>The <b>×</b> marks show the dots the network now gets wrong. There are far fewer than before, but not none.</p>` },
+      hint: a => (a.sel(1, 0) ? `The x weight is ${a.fmt(a.w(1, 0, 0))}. Take it up to about 2 (anything from 1.5 up unlocks Next).` : OUT_FIRST),
+      notice: `<p class="do">Click a dot on the right side of the board, then one on the left, and watch the x row.</p>
+               <p>On the right, x's activation is positive; times a positive weight, that's a push up, and the prediction goes toward blue. On the left, x's activation is negative, so the same weight pushes down, toward orange. That is all a weight does: it sets how hard, and in which direction, one neuron's activation pushes on the next neuron's.</p>
+               <p>The <b>×</b> marks show the dots the network now gets wrong. There are far fewer than before, but not none.</p>` },
     { show: ['maps'], target: 'label:has(#maps)', badge: 'Tick this',
-      t: `<p>So far you can see the prediction for one spot at a time, plus the × marks. Tick <b>Show every spot</b> (just above the network diagram).</p>`,
-      check: a => a.showMaps,
-      notice: `<p>Every box now shows a little map of the board: the colour at each spot is that neuron's activation for a dot at that spot. <b>Violet</b> means positive activation, <b>green</b> negative, pale near zero.</p>
+      t: `<p>So far you can see the prediction for one spot at a time, plus the × marks.</p><p class="do">Tick <b>Show every spot</b> (just above the network diagram).</p>`,
+      check: a => a.showMaps, hint: () => 'Tick the Show every spot box to go on.',
+      notice: `<p>Every box now shows a little map of the board: the colour at each spot is that neuron's activation for a dot at that spot. ${VIO} <b>Violet</b> means positive activation, ${GRN} <b>green</b> negative, pale near zero.</p>
                <p>The shading on the board is the <b>prediction</b> box's map: the output neuron's activation, interpreted as a prediction, at every spot. Bluer where it would predict blue, oranger where it would predict orange, white where it's 50/50. The white edge between them is a straight line.</p>` },
-    { show: ['maps'], target: W1(1, 0, 1), badge: 'Weight on y',
-      t: `<p>Now drag the <b>weight on y</b> up to about <b>2</b>.</p>`,
+    { show: ['maps'], target: W1(1, 0, 1), badge: 'y weight',
+      t: `<p class="goal">The blue dots are also higher up. Use that as well, to catch the dots the line still gets wrong.</p>
+          <p class="do">Drag the <b>y weight</b> up to about <b>2</b>.</p>`,
       check: a => a.w(1, 0, 1) >= 1.5,
+      hint: a => (a.sel(1, 0) ? `The y weight is ${a.fmt(a.w(1, 0, 1))}. Take it up to about 2 (anything from 1.5 up unlocks Next).` : OUT_FIRST),
       notice: a => (a.right() >= 0.995 ? Y_NOTICE_ALL : Y_NOTICE_SOME), reserve: Y_NOTICE_ALL },
     { show: ['maps'], target: [W1(1, 0, 0), W1(1, 0, 1)], badge: 'Both weights',
-      t: `<p>Try making <b>both weights bigger</b>, around 5 each. Then try the x weight at 5 and the y weight at 1.</p>`,
+      t: `<p class="goal">An experiment. What does the <i>size</i> of the weights do, as opposed to their ratio?</p>
+          <p class="do">Make <b>both weights bigger</b>, around 5 each. Then try the x weight at 5 and the y weight at 1.</p>`,
       check: a => a.w(1, 0, 0) >= 4,
-      notice: `<p>Two things happen. The <b>ratio</b> between the two weights sets the line's <b>angle</b>. Their <b>size</b> sets how sharp the edge is: bigger weights mean bigger pushes, so the output neuron's activation gets close to ±1 (a confident prediction) closer to the line.</p>` },
+      hint: a => (a.sel(1, 0) ? `The x weight is ${a.fmt(a.w(1, 0, 0))}. Next unlocks once it is 4 or more.` : OUT_FIRST),
+      notice: `<p>Two things happen. The <b>ratio</b> between the two weights sets the line's <b>angle</b>. Their <b>size</b> sets how sharp the edge is: with bigger weights, the prediction is already confident (deep blue or deep orange) much closer to the line.</p>` },
+    { show: ['maps'], target: '#neuron', badge: 'Bending function',
+      t: `<p>Why do bigger weights make a sharper edge? Bigger weights make bigger pushes, and so a bigger <b>total push</b> (the last row of the table). The total can be any size, but in this network a neuron's activation has to stay between −1 and 1. So the total goes through a <b>bending function</b>: small totals pass through almost unchanged, and bigger ones get squeezed closer and closer to 1 (or −1) but never past it. Beyond a total of about 2, extra push barely changes the activation.</p>
+          <p class="do">Click a dot right next to the line, then one far from it. Each time, compare the total push with the activation in the box under the table.</p>
+          <p>With big weights, even a dot just off the line gets a big total, so its activation is already close to +1 or −1: a confident prediction.</p>` },
     { show: ['maps'], target: B1(1, 0), badge: 'Bias',
-      t: `<p>Now the <b>bias</b>. The bias is a push the neuron gets regardless of its inputs, so it sets the neuron's <b>baseline</b> activation: its activation when every input neuron's activation is 0, which here means a dot at the very centre of the board.</p>
-          <p>Drag the bias to about <b>+3</b>, then to about <b>−3</b>, and watch the line.</p>`,
+      t: `<p class="goal">One number in the panel is left: the <b>bias</b>. See what it does to the line.</p>
+          <p>The bias is a push the neuron gets regardless of its inputs, so it sets the neuron's <b>baseline</b> activation: its activation when every input neuron's activation is 0, which here means a dot at the very centre of the board.</p>
+          <p class="do">Drag the bias to about <b>+3</b>, then to about <b>−3</b>, and watch the line.</p>`,
       check: a => a.seenBias(),
+      hint: a => (a.sel(1, 0) ? `Take the bias up past +2.5 (${a.biasHi ? 'done' : 'not yet'}) and down past −2.5 (${a.biasLo ? 'done' : 'not yet'}).` : OUT_FIRST),
       notice: `<p>The bias slides the line without turning it. The line is where the total push is exactly zero, so changing the bias moves it parallel to itself. The bias decides which side of the line the centre of the board is on, and how far away the line is. Positive bias puts the centre on the blue side.</p>` },
     { show: ['maps'], target: '#neuron', badge: 'Your turn',
-      t: `<p><b>Your turn.</b> Set the two weights and the bias so the network gets <b>every</b> dot right. The score under the board will say 100%.</p>`,
-      check: a => a.right() >= 0.995,
+      t: `<p class="do"><b>Your turn.</b> Set the two weights and the bias so the network gets <b>every</b> dot right. The score under the board will say 100%.</p>`,
+      check: a => a.right() >= 0.995, hint: a => (a.sel(1, 0) ? scoreHint(a) : OUT_FIRST),
       notice: `<p>Done. Everything this network can do is in that picture. <b>Any neuron whose only inputs are the dot's x and y coordinates can only draw one straight line</b>: the weights set the line's angle and sharpness, and the bias slides it.</p>` },
   ] },
 
-  { ch: 'Your turn, no help', steps: [
+  { ch: 'Your turn, no help', part: 1, steps: [
     { setup: a => a.load({ dataset: 'blobs2', hidden: [] }, { weights: { W: [[[0, 0]]], b: [[0]] }, maps: true }), show: ['maps'], target: '#neuron', badge: 'Your turn',
-      t: `<p>A new arrangement, and no instructions this time. Set the two weights and the bias so the network gets every dot right.</p><details><summary>Hint 1</summary>Which direction does blue lie in? Should each weight be positive or negative?</details><details><summary>Hint 2</summary>The line doesn't go through the centre of the board. Which setting slides it?</details>`,
-      check: a => a.right() >= 0.995,
-      notice: `<p>Nicely done. Before you press Next, write down the three numbers you used. You'll compare them with a classmate's in class.</p>` },
+      t: `<p>A new arrangement, and no instructions this time.</p><p class="do">Set the two weights and the bias so the network gets every dot right.</p><details><summary>Hint 1</summary>Which direction does blue lie in? Should each weight be positive or negative?</details><details><summary>Hint 2</summary>The line doesn't go through the centre of the board. Which setting slides it?</details>`,
+      check: a => a.right() >= 0.995, hint: a => (a.sel(1, 0) ? scoreHint(a) : OUT_FIRST),
+      notice: `<p>Nicely done. Before you press Next, write down the three numbers you used. You'll compare them with what a training procedure comes up with in the next chapter, and with a classmate's in class.</p>` },
   ] },
 
-  { ch: 'A pattern no single line can separate', steps: [
+  { ch: 'A procedure sets the same three numbers', part: 1, steps: [
+    { setup: a => a.load({ dataset: 'blobs2', hidden: [] }, { weights: { W: [[[0, 0]]], b: [[0]] }, maps: true }), show: ['maps', 'score'], target: '#scorebox', badge: 'Surprise',
+      t: `<p>You found three numbers that sort these dots, and you could do it because you can see the whole board. A training procedure can't. All it has is a score for how wrong the network's predictions are. In this chapter you'll lower that score by hand, the way training does, and then the procedure takes over.</p>
+          <p>These are the dots from the last chapter, and the three numbers are back at 0, so every prediction is 50/50. The score under the board now shows <b>surprise</b>. For each dot, it measures how surprised the network is by the dot's true colour: 0 means it was sure and right; 1.0 is what a 50/50 prediction gets; big numbers mean confidently wrong. The score is the average over the dots on the board, and right now it is exactly 1.00.</p>
+          <p class="hint">(The score line calls them <b>practice dots</b>. They are the 100 dots you can see. Another 100 are held back, out of sight, and we'll come back to why.)</p>` },
+    { show: ['maps', 'score', 'nudge'], nudgeOpen: true, target: '#wgrid', badge: 'Try a nudge',
+      t: `<p class="goal">Lower the average surprise, using nothing but six numbers in the panel on the right.</p>
+          <p>That panel now has <b>Try a nudge</b> switched on. Each of the three rows has two buttons, <b>▼</b> and <b>▲</b>. The number on a button is what the average surprise would become if that row's number went down (▼) or up (▲) by 0.5.</p>
+          <p class="do">Find the lowest of the six and click it.</p>`,
+      check: a => a.nudges >= 1 && a.surprise() < a.s0 - 0.005,
+      hint: a => (!a.sel(1, 0) ? OUT_FIRST : a.nudges === 0 ? 'Click one of the six ▼ and ▲ buttons in the panel on the right.' : `That didn't lower the surprise: it is ${a.surprise().toFixed(2)} now. Click the button with the lowest number.`),
+      notice: `<p>The surprise went down, and on the board the shading has started to lean the right way. You didn't have to look at the board to choose. The six numbers were enough: they told you which of the network's numbers to change, and in which direction.</p>` },
+    { show: ['maps', 'score', 'nudge'], nudgeOpen: true, target: '#wgrid', badge: 'Keep going',
+      t: `<p class="do">Keep going. Click the lowest of the six each time, until the average surprise is below <b>0.30</b>.</p>
+          <p>The six are worked out afresh after every nudge.</p>`,
+      check: a => a.surprise() < 0.30,
+      hint: a => (a.sel(1, 0) ? `The average surprise is ${a.surprise().toFixed(2)}. Keep nudging until it is below 0.30.` : OUT_FIRST),
+      notice: `<p>That is the core of training: each number gets changed in whichever direction lowers the average surprise, a little at a time, over and over.</p>
+               <p>Two things to notice. The best nudge wasn't always to the same number. And plenty of nudges would have raised the surprise instead; for the bias, here, usually both directions would have. Sometimes the best thing to do with a number is leave it alone.</p>` },
+    { setup: a => a.zero(), show: ['maps', 'train'], target: '#step', badge: 'Practice once',
+      t: `<p>Now the procedure. The three numbers are back at 0.</p>
+          <p class="do">Press <b>Practice once</b> (top of the page).</p>`,
+      check: a => a.rounds >= 1, hint: () => 'Press Practice once (top of the page) to go on.',
+      notice: a => (a.moved(1, 0, 0) < 0 && a.moved(1, 0, 1) > 0 ? MOVED_SAME : MOVED_OTHER), reserve: MOVED_SAME },
+    { show: ['maps', 'train'],
+      t: `<p><b>What one round of practice does.</b> It goes through the dots about 10 at a time. For each batch it works out, for every number at once, which direction would lower the surprise on those dots, and nudges each number a little that way.</p>
+          <p>It doesn't have to try both directions as you did: a calculation gives it the direction, and how much difference each number makes, so the numbers that matter more get bigger nudges.</p>
+          <p>Weights and biases change only like this, in training (or when you set them by hand). Activations are different: they change with every dot you click.</p>` },
+    { show: ['maps', 'train'], target: '#play', badge: 'Press Train',
+      t: `<p class="do">Press <b>Train</b> (top of the page) to let it keep practising on its own. Give it a few seconds, then press <b>Pause</b> (the same button).</p>`,
+      check: a => a.rounds >= 60 && a.right() >= 0.995, hint: roundsHint(60),
+      notice: `<p>It had every dot right almost at once, and it keeps going anyway: the surprise goes on creeping toward 0 as the weights grow and the predictions get more confident.</p>
+               <p>Compare its three numbers with the ones you wrote down in the last chapter. They are probably not the same, but they draw a line that does the same job. (From chapter 1: the ratios between the numbers set where the line goes; their size sets how sharp it is.)</p>
+               <p><b>So: what training changes is the weights and biases. What decides which way each one changes is the surprise: each moves in whichever direction lowers the average surprise on the practice dots.</b></p>` },
+  ] },
+
+  { ch: 'A pattern no single line can separate', part: 1, steps: [
     { setup: a => a.load({ dataset: 'circle', hidden: [] }, { weights: { W: [[[0, 0]]], b: [[0]] }, maps: true }), show: ['maps'], target: '#neuron', badge: 'Try it',
-      t: `<p>Here's a harder pattern: an orange middle with blue all around it. Same network: two input neurons connected straight to one output neuron. Get as many dots right as you can, and keep an eye on the score under the board.</p>` },
+      t: `<p>Here's a harder pattern: an orange middle with blue all around it. Same network: two input neurons connected straight to one output neuron.</p><p class="do">Get as many dots right as you can, and keep an eye on the score under the board.</p>` },
     { show: ['maps'],
       t: `<p>The best anyone can do here is about 70%. This output neuron's only inputs are the dot's x and y coordinates, so it can only draw one straight line, and no straight line separates a disc from the ring around it.</p><p>To do better, the network needs more neurons. Next you'll put some in between the input neurons and the output neuron.</p>` },
+    { show: ['maps'],
+      t: `<p><b>That's the end of Part 1.</b> So far: a neuron's activation is set by weighted pushes from the neurons feeding it, plus a bias; a single neuron fed by x and y can draw one straight line; and a training procedure can find the weights by nudging each one in whichever direction lowers the surprise.</p>
+          <p>This is a good place to stop if you need to. Your place is saved in this browser: open this page again on the same device and the tour picks up here.</p>
+          <p><b>Part 2</b> takes about 25 minutes. It puts neurons in between the input neurons and the output neuron, first set by hand and then by training.</p>` },
   ] },
 
-  { ch: 'Two hidden neurons, set by hand', steps: [
+  { ch: 'Two hidden neurons, set by hand', part: 2, steps: [
     { setup: a => a.load({ dataset: 'band', hidden: [2] }, { weights: { W: [[[0, 0], [0, 0]], [[0, 0]]], b: [[0, 0], [0]] }, maps: true }), show: ['maps'], target: LAYER(1), badge: 'Hidden layer',
       t: `<p>A new pattern: a blue <b>stripe</b> down the middle, orange on both sides. One line can't do it, but two lines could.</p>
           <p>The network we want for this pattern has a <b>hidden layer</b>: two neurons sitting between the input neurons and the output neuron. Each hidden neuron is connected to the x and y input neurons in exactly the way the output neuron was before. Each connection has a weight. The input neurons' activations times those weights, plus the hidden neuron's bias, add up to a total push, and the bending function turns that total into the hidden neuron's activation.</p>` },
     { show: ['maps'], target: NODE(1, 0), badge: 'Click this neuron',
-      t: `<p><b>Click the first hidden neuron</b> (the top box in the middle column).</p><p>In general, the panel on the right shows what sets the activation of whichever neuron is selected. Click any neuron to select it.</p>`,
-      check: a => a.selN.l === 1 && a.selN.j === 0 },
+      t: `<p class="do"><b>Click the first hidden neuron</b> (the top box in the middle column).</p><p>In general, the panel on the right shows what sets the activation of whichever neuron is selected. Click any neuron to select it.</p>`,
+      check: a => a.selN.l === 1 && a.selN.j === 0, hint: () => 'Click the top box in the middle column of the network diagram.' },
     { show: ['maps'], target: [W1(1, 0, 0), B1(1, 0)], badge: 'x weight and bias',
-      t: `<p>Set its <b>x weight to about 6</b> and its <b>bias to about 2.4</b>. Leave y at 0.</p><p>Watch its map: it becomes violet (positive activation) on one side of a line and green (negative) on the other.</p>`,
+      t: `<p class="goal">Turn hidden neuron 1 into a detector for the stripe's left edge.</p>
+          <p class="do">Set its <b>x weight to about 6</b> and its <b>bias to about 2.4</b>. Leave y at 0.</p><p>Watch its map: it becomes ${VIO} violet (positive activation) on one side of a line and ${GRN} green (negative) on the other.</p>`,
       check: a => a.act(1, 0, -0.7, 0) < -0.5 && a.act(1, 0, 0, 0) > 0.5,
+      hint: a => (a.sel(1, 0) ? `Hidden neuron 1 has x weight ${a.fmt(a.w(1, 0, 0))} (aim for about 6), y weight ${a.fmt(a.w(1, 0, 1))} (leave at 0) and bias ${a.fmt(a.b(1, 0))} (aim for about 2.4).` : 'Click the first hidden neuron (the top box in the middle column) to get its numbers in the panel on the right.'),
       notice: `<p>This neuron's activation is 0 for spots exactly at x = −0.4, negative to the left of that line, and positive to the right. With a weight as big as 6, it gets close to −1 or +1 within about 0.3 on either side. So it's in effect a detector for “right of x = −0.4”: the stripe's left edge.</p>` },
     { show: ['maps'], target: NODE(1, 1), badge: 'Then this one',
-      t: `<p>Now click the <b>second hidden neuron</b> and give it <b>x weight 6</b> and <b>bias −2.4</b>.</p>`,
+      t: `<p class="goal">Turn hidden neuron 2 into a detector for the stripe's right edge.</p>
+          <p class="do">Click the <b>second hidden neuron</b> and give it <b>x weight 6</b> and <b>bias −2.4</b>.</p>`,
       check: a => a.act(1, 1, 0, 0) < -0.5 && a.act(1, 1, 0.7, 0) > 0.5,
+      hint: a => (a.sel(1, 1) ? `Hidden neuron 2 has x weight ${a.fmt(a.w(1, 1, 0))} (aim for about 6), y weight ${a.fmt(a.w(1, 1, 1))} (leave at 0) and bias ${a.fmt(a.b(1, 1))} (aim for about −2.4).` : 'Click the second hidden neuron (the lower box in the middle column) to get its numbers in the panel on the right.'),
       notice: `<p>This neuron's activation is 0 at x = +0.4, negative to the left, and positive to the right: a detector for “right of x = +0.4”, the stripe's right edge.</p>` },
     { show: ['maps'], target: NODE(2, 0), badge: 'Output neuron',
-      t: `<p>Now click the <b>output neuron</b>. Look at the two hidden neurons' maps: both are green at the left edge of the board and both are violet at the right edge; only in the middle, the stripe, do they differ (h1 violet, h2 green).</p>
-          <p>First set the output's <b>weight from hidden neuron 1 (h1) to 3</b>.</p>`,
+      t: `<p class="goal">Combine the two detectors into a stripe.</p>
+          <p>Look at the two hidden neurons' maps: both are ${GRN} green at the left edge of the board and both are ${VIO} violet at the right edge; only in the middle, the stripe, do they differ (h1 violet, h2 green).</p>
+          <p class="do">Click the <b>output neuron</b>, then set its <b>weight from hidden neuron 1 (the h1 row) to 3</b>.</p>`,
       check: a => a.w(2, 0, 0) >= 2.5,
+      hint: a => (a.sel(2, 0) ? `The output neuron's h1 weight is ${a.fmt(a.w(2, 0, 0))}. Take it up to 3 (anything from 2.5 up unlocks Next).` : OUT_FIRST),
       notice: `<p>Click a dot inside the stripe and one outside, and watch the pushes in the panel. Hidden neuron 1 now pushes the output up by about 3 to the right of x = −0.4, and down by about 3 to the left, so everything right of that line leans blue.</p><p>That gives us the line at the stripe's left edge. To get the stripe, we still need its right edge.</p>` },
     { show: ['maps'], target: W1(2, 0, 1), badge: 'Weight from h2',
-      t: `<p>Now set the <b>weight from hidden neuron 2 (h2) to −3</b>.</p>`,
+      t: `<p class="do">Now set the <b>weight from hidden neuron 2 (the h2 row) to −3</b>.</p>`,
       check: a => a.w(2, 0, 1) <= -2.5,
+      hint: a => (a.sel(2, 0) ? `The output neuron's h2 weight is ${a.fmt(a.w(2, 0, 1))}. Take it down to −3 (anything from −2.5 down unlocks Next).` : OUT_FIRST),
       notice: `<p>Inside the stripe both pushes are about +3 (hidden neuron 2's activation is about −1, and −1 × −3 = +3), so the total is about 6: strongly blue. To the left of the stripe the pushes are −3 and +3, and to the right +3 and −3. They cancel, so the total is about 0, and both sides turned white: 50/50.</p>
                <p>Now we have a stripe of confident blue predictions down the middle, but the network is 50/50 on the colour of dots outside the stripe, and we want it to predict they're orange.</p>` },
     { show: ['maps'], target: B1(2, 0), badge: 'Bias',
-      t: `<p>Last, set the output neuron's <b>bias to −3</b>.</p>`,
+      t: `<p class="do">Last, set the output neuron's <b>bias to −3</b>.</p>`,
       check: a => a.b(2, 0) <= -2 && a.right() >= 0.97,
+      hint: a => (!a.sel(2, 0) ? OUT_FIRST : a.b(2, 0) > -2 ? `The output neuron's bias is ${a.fmt(a.b(2, 0))}. Take it down to −3 (anything from −2 down will do).` : `The bias is set, but only ${a.pct(a.right())} of the dots are right, so one of the earlier numbers has drifted. They should be: h1 x weight 6, bias 2.4; h2 x weight 6, bias −2.4; output h1 weight 3, h2 weight −3. Click a neuron to check its numbers.`),
       notice: `<p>The bias is a constant push on the output neuron's activation, the same at every spot. With a bias of −3: outside the stripe, where the pushes from h1 and h2 cancel (total about 0), the bias drags the total down to about −3, so the activation is near −1: confidently orange. Inside the stripe, the two pushes add up to about +6, enough to beat the bias and leave about +3: activation near +1, confidently blue. That's the last piece: blue inside, orange outside.</p>
                <p>Two things make the edges so sharp: the hidden neurons' big x weights flip their activations from −1 to +1 over a narrow band, and the bending function squeezes big totals to nearly ±1.</p>
                <p>Two lines made a stripe. Each hidden neuron detects one edge, and the output neuron combines them. That's what <b>layers</b> are for: later neurons build on what earlier neurons detect.</p>` },
@@ -638,57 +804,65 @@ const TOUR = [
           <p>Next: a procedure that sets the weights using nothing but examples.</p>` },
   ] },
 
-  { ch: 'Letting a procedure set the numbers', steps: [
+  { ch: 'Training a network with hidden neurons', part: 2, steps: [
     { setup: a => a.load({ dataset: 'band', hidden: [2], weightSeed: 4 }, { maps: true }), show: ['maps', 'train'], target: '#step', badge: 'Practice once',
-      t: `<p>Same stripe, same network shape, but now the connection weights start out <b>random</b>, so the predictions are a mess.</p>
-          <p>Press <b>Practice once</b> (top of the page). The procedure goes through the <b>practice dots</b> (half of all the dots; the rest are held back, and we'll come back to why), about 10 at a time. For each batch it works out, for every connection weight and bias, whether nudging it up or down would make the predictions a little less wrong, and nudges it a little in that direction.</p>`,
-      check: a => a.rounds >= 1 },
-    { show: ['maps', 'train'], target: ['#scorebox', '#step'], badge: 'The score',
-      t: `<p>Here's how it measures “wrong”: the score now shows <b>surprise</b>. For each dot it asks how surprised the network is by the dot's true colour. 0 means it was sure and right, so not surprised at all: it got exactly the outcome it was expecting. A surprise of 1.0 is what you get for a dot when the prediction was 50/50 (each colour equally surprising). Big numbers mean confidently wrong. The score is the average over the practice dots, and training nudges the weights to lower it.</p>
-          <p>Press <b>Practice once</b> a few more times and watch the surprise, the maps, and the lines. Early on, the % right can wobble up and down. That's normal: what training reduces is the average surprise, and it often crawls for a while before it drops.</p>`,
-      check: a => a.rounds >= 5 },
+      t: `<p>Same stripe, same network shape as the one you just set by hand, but now its nine numbers start out <b>random</b>, so the predictions are a mess.</p>
+          <p>The training procedure is the one from chapter 3. The only difference is that each batch of dots now nudges nine numbers instead of three.</p>
+          <p class="do">Press <b>Practice once</b> (top of the page).</p>`,
+      check: a => a.rounds >= 1, hint: () => 'Press Practice once (top of the page) to go on.' },
+    { show: ['maps', 'train', 'nudge'], target: NODE(1, 0), badge: 'Click this neuron',
+      t: `<p class="do">Click the <b>first hidden neuron</b>, then press <b>Practice once</b> a few more times. Watch the ▲ and ▼ marks next to its numbers, its map, and the surprise under the board.</p>
+          <p>Early on, the % right can wobble up and down. That's normal: what training lowers is the average surprise, and it often crawls for a while before it drops.</p>`,
+      check: a => a.selN.l === 1 && a.rounds >= 5,
+      hint: a => (a.selN.l !== 1 ? 'Click the first hidden neuron (the top box in the middle column).' : `${a.rounds} of 5 rounds of practice so far. Press Practice once again.`),
+      notice: `<p>Every one of the nine numbers gets its own nudge each time, by the same rule as before: whichever direction lowers the surprise on the dots the procedure is looking at.</p>
+               <p>Nobody tells this hidden neuron what to detect. If it ends up marking one edge of the stripe, that is only because nudging its weights that way lowered the surprise.</p>
+               <p class="hint">(Tick <b>Try a nudge</b> in the panel on the right if you want to test a direction yourself. It works for whichever neuron is selected.)</p>` },
     { show: ['maps', 'train'], target: '#play', badge: 'Press Train',
-      t: `<p>Now press <b>Train</b> (top of the page) to let it keep practising on its own.</p>`,
-      check: a => a.rounds >= 150,
-      notice: `<p>It found weights that work. Pause it, then click each hidden neuron and compare its map and weights with the ones you set by hand.</p><p>Did it find the same solution you did?</p>` },
+      t: `<p class="do">Now press <b>Train</b> (top of the page) to let it keep practising on its own.</p>`,
+      check: a => a.rounds >= 150, hint: roundsHint(150),
+      notice: `<p>It found weights that work.</p><p class="do">Pause it, then click each hidden neuron and compare its map and weights with the ones you set by hand.</p><p>Did it find the same solution you did?</p>` },
     { show: ['maps', 'train', 'compare'], target: '#reset', badge: 'New random start',
-      t: `<p>Press <b>New random start</b> (top of the page). That throws away everything it learned and starts from different random weights. The network you had is preserved in the <b>Preserved networks</b> panel at the bottom of the page, next to the current network. Then press <b>Train</b> again.</p>`,
+      t: `<p class="do">Press <b>New random start</b> (top of the page), then press <b>Train</b> again.</p><p>New random start throws away everything it learned and starts from different random weights. The network you had is preserved in the <b>Preserved networks</b> panel at the bottom of the page, next to the current network.</p>`,
       check: a => a.resets >= 1 && a.rounds >= 150,
-      notice: `<p>Scroll down to <b>Preserved networks</b> and compare the current network with the preserved one. Same behaviour: both get the stripe. But inside, the hidden neurons may have swapped places, flipped signs, or drawn their lines a little differently.</p><p>Two networks can behave identically while their weights look quite different. Keep that in mind; it comes back when we ask what's “in” a network.</p>` },
+      hint: a => (a.resets < 1 ? 'Press New random start (top of the page).' : roundsHint(150)(a)),
+      notice: `<p class="do">Scroll down to <b>Preserved networks</b> and compare the current network with the preserved one.</p><p>Same behaviour: both get the stripe. But inside, the hidden neurons may have swapped places, flipped signs, or drawn their lines a little differently.</p><p>Two networks can behave identically while their weights look quite different. Keep that in mind; it comes back when we ask what's “in” a network.</p>` },
   ] },
 
-  { ch: 'The circle, with training', steps: [
+  { ch: 'The circle, with training', part: 2, steps: [
     { setup: a => a.load({ dataset: 'circle', hidden: [] }, { maps: true }), show: ['maps', 'train', 'compare'], target: '#play', badge: 'Press Train',
-      t: `<p>Back to the circle, starting with no hidden layer, but this time the procedure sets the weights. Press <b>Train</b> and give it a few seconds.</p>`,
-      check: a => a.rounds >= 100,
+      t: `<p>Back to the circle, starting with no hidden layer, but this time the procedure sets the weights.</p><p class="do">Press <b>Train</b> and give it a few seconds.</p>`,
+      check: a => a.rounds >= 100, hint: roundsHint(100),
       notice: `<p>It gets stuck where you did. Training can only find settings the network is able to have, and an output neuron whose only inputs are the dot's x and y coordinates can only draw one straight line.</p>` },
     { show: ['maps', 'train', 'arch', 'compare'], target: '#layplus', badge: 'Add a hidden layer',
-      t: `<p>Press <b>+</b> next to <b>Hidden layers</b> (just above the network diagram) to add a hidden layer of 4 neurons, then press <b>Train</b>.</p>
+      t: `<p class="do">Press <b>+</b> next to <b>Hidden layers</b> (just above the network diagram) to add a hidden layer of 4 neurons, then press <b>Train</b>.</p>
           <p>(Next to it is the <b>Bend</b> menu. It picks which bending function the hidden neurons use. Leave it on S-curve; the others are for exploring later.)</p>`,
       check: a => a.cfg.hidden.length >= 1 && a.rounds >= 150 && a.right() >= 0.95,
+      hint: a => (a.cfg.hidden.length < 1 ? 'Press + next to Hidden layers (just above the network diagram).' : `${a.rounds} rounds of practice and ${a.pct(a.right())} right so far. Next unlocks at 150 rounds and 95% right. If it is still stuck after about 400 rounds, press New random start and Train again.`),
       notice: `<p>Now it works. Look at the hidden neurons' maps: each is a split along one line, at a different angle, and the output neuron combines them into a closed shape. It's the trick you did by hand for the stripe, except this time it was learned.</p>
                <p>If one of your hidden neurons is solid one colour across the whole board, training has pushed its line off the edge of the board: it's no longer drawing a line, just acting as a fixed push. Then your network is drawing the circle with three lines (a rounded triangle) rather than four.</p>` },
     { show: ['maps', 'train', 'arch', 'compare'], target: '#reset', badge: 'New random start',
-      t: `<p>Press <b>New random start</b>, then <b>Train</b> again. Your previous circle network goes into <b>Preserved networks</b> at the bottom of the page, next to the current one.</p>`,
+      t: `<p class="do">Press <b>New random start</b>, then <b>Train</b> again.</p><p>Your previous circle network goes into <b>Preserved networks</b> at the bottom of the page, next to the current one.</p>`,
       check: a => a.resets >= 1 && a.rounds >= 150 && a.right() >= 0.95,
+      hint: a => (a.resets < 1 ? 'Press New random start (top of the page).' : `${a.rounds} rounds of practice and ${a.pct(a.right())} right so far. Next unlocks at 150 rounds and 95% right.`),
       notice: `<p>Compare them in <b>Preserved networks</b>. In the stripe, every trained network ended up drawing the same two lines, at the stripe's edges; the only differences were which hidden neuron drew which line, and which side of its line was violet. Here the lines themselves differ: different angles and positions, and sometimes three lines doing the work instead of four. Same circle, genuinely different ways of getting it.</p>` },
     { show: ['maps', 'train', 'arch', 'compare'], target: '#net .pm', badge: 'Fewer or more neurons',
-      t: `<p>Use the <b>−</b> and <b>+</b> above the hidden layer to change how many neurons it has. Each change starts over from random weights, so press <b>Train</b> again after each one.</p><p>What's the fewest hidden neurons that can still get the circle?</p>` },
+      t: `<p class="do">Use the <b>−</b> and <b>+</b> above the hidden layer to change how many neurons it has. Each change starts over from random weights, so press <b>Train</b> again after each one.</p><p>What's the fewest hidden neurons that can still get the circle?</p>` },
   ] },
 
-  { ch: 'What to take away', steps: [
+  { ch: 'What to take away', part: 2, steps: [
     { show: ['maps', 'train', 'arch', 'compare'],
       t: `<p><b>What you've seen</b>, and where:</p>
           <ol>
-          <li><b>Nobody programmed the rule.</b> The network's ability came from training: guess, check, nudge, repeated, to lower its surprise on practice examples. (The opening demo; chapter 5.)</li>
+          <li><b>Nobody programmed the rule.</b> The network's ability came from training: guess, check, nudge, repeated, to lower its surprise on practice examples. (The opening demo; chapters 3 and 6.)</li>
           <li><b>Each neuron is simple.</b> Its activation is set by the pushes from the neurons feeding it, plus a bias, all passed through a bending function. Everything else comes from connecting many neurons together in the right kind of network. (Chapter 1.)</li>
-          <li><b>Layers let later neurons build on what earlier ones detect.</b> A neuron whose only inputs are the dot's coordinates draws one line; harder patterns need hidden layers, more neurons, and many more weights. (Chapters 3, 4 and 6.)</li>
-          <li><b>Same behaviour, different insides.</b> Networks trained from different random starts predict equally well with different weights, sometimes with genuinely different solutions. You can't read “the” solution off the behaviour. (Chapters 5 and 6.)</li>
+          <li><b>Layers let later neurons build on what earlier ones detect.</b> A neuron whose only inputs are the dot's coordinates draws one line; harder patterns need hidden layers, more neurons, and many more weights. (Chapters 4, 5 and 7.)</li>
+          <li><b>Same behaviour, different insides.</b> Networks trained from different random starts predict equally well with different weights, sometimes with genuinely different solutions. You can't read “the” solution off the behaviour. (Chapters 6 and 7.)</li>
           <li><b>Activations are just numbers.</b> Reading them as a prediction about the world is a separate step, of interpreting or deploying the number in a particular way. (The prediction box.)</li>
           </ol>` },
     { show: ALL,
       t: `<p><b>Something new, to carry forward.</b> The networks inside chatbots like ChatGPT and Claude are built from the same basic parts you've just used: neurons whose activations are set by weighted pushes, biases, and bending functions, arranged in layers, with the weights set by the same basic kind of training (guess, check, nudge, over and over, to lower surprise). What's different is the scale (billions of weights, not dozens), some extra machinery (most importantly something called <b>attention</b>, which lets each part of a text draw on the other parts), and the task: instead of predicting a dot's colour from its position, they predict the next piece of text from the text so far. We'll look at those differences next.</p>
-          <p>That's the tour. Press <b>Leave the tour</b> to explore freely. The <b>Start from</b> menu has the setups we'll use in class.</p>` },
+          <p>That's the last step. Press <b>Finish</b>.</p>` },
   ] },
 ];
 
@@ -720,6 +894,11 @@ const TOUR = [
   let speed = 'normal', lastSlow = 0;
   let touring = false, tourCh = 0, tourStep = 0, tourPassed = false, tourKey = '', tourScroll = false, clicks = 0, resets = 0, biasHi = false, biasLo = false;
   let kept = [], keptDirty = true, keptCount = 0;
+  // v5: hand nudges, the direction of the last practice, saved progress
+  const NUDGE = 0.5, SAVE_KEY = 'dots-and-weights-tour-v5';
+  let nudges = 0, stepS0 = NaN, nudgeOpen = false, lastDelta = null, refNet = null, refT = 0;
+  let tourDone = false, stepSkipped = false, savedPos = null, lastInput = 0, lastFrameT = 0;
+  let prog = { steps: [], skipped: [], ms: 0, done: false, finishedAt: 0 };
 
   // ---------- colours ----------
   let C = {};
@@ -749,11 +928,11 @@ const TOUR = [
   function rebuildNet(weights) {
     net = makeNet(cfg);
     if (weights) { net.W = weights.W.map(Wl => Wl.map(r => r.slice())); net.b = weights.b.map(bl => bl.slice()); }
-    rounds = 0; history = []; handSet = false;
+    rounds = 0; history = []; handSet = false; lastDelta = null; refNet = null;
     if (selN.l > outLayer() || selN.j >= net.sizes[selN.l]) selN = { l: outLayer(), j: 0 };
     record(); dirty = true; structKey = ''; inspKey = '';
   }
-  function setPlaying(v) { playing = v && !deleted; dirty = true; inspKey = ''; }
+  function setPlaying(v) { playing = v && !deleted; if (!playing) refNet = null; dirty = true; inspKey = ''; }
   function markCustom() { $('#preset').value = ''; }
   function firstSpot() { const first = pts.find(q => q.train); spot = { x: first.x, y: first.y, dot: first }; }
   function loadPreset(key) {
@@ -777,7 +956,17 @@ const TOUR = [
     history.push({ r: rounds, tr: tr.surprise, te: te.surprise });
     if (history.length > 3000) history = history.filter((_, i) => i % 2 === 0 || i === history.length - 1);
   }
-  function doRound() { if (deleted) return; trainRound(net, trainPts(), cfg.lr, 10); rounds++; handSet = false; record(); dirty = true; }
+  // lastDelta = how far each weight and bias moved in the most recent practice (one round when stepping; about half a second's worth while training)
+  const copyW = () => ({ W: net.W.map(Wl => Wl.map(r => r.slice())), b: net.b.map(bl => bl.slice()) });
+  const diffW = o => ({ W: net.W.map((Wl, l) => Wl.map((r, j) => r.map((w, i) => w - o.W[l][j][i]))), b: net.b.map((bl, l) => bl.map((v, j) => v - o.b[l][j])) });
+  function doRound() { if (deleted) return; const before = playing ? null : copyW(); trainRound(net, trainPts(), cfg.lr, 10); rounds++; handSet = false; if (before) lastDelta = diffW(before); record(); dirty = true; }
+  // setting one weight or bias by hand (slider, number box, − / + buttons, or a nudge)
+  const getParam = (l, j, i) => (i === 'b' ? net.b[l - 1][j] : net.W[l - 1][j][+i]);
+  function setParam(l, j, i, v) {
+    v = Math.max(-8, Math.min(8, v));
+    if (i === 'b') { net.b[l - 1][j] = v; if (v >= 2.5) biasHi = true; if (v <= -2.5) biasLo = true; } else net.W[l - 1][j][+i] = v;
+    handSet = true; lastDelta = null; markCustom(); dirty = true;
+  }
 
   // ---------- kept networks ----------
   function snapshot(label) {
@@ -931,7 +1120,7 @@ const TOUR = [
   // ---------- what sets a neuron's activation ----------
   function renderInspector() {
     const box = $('#neuron'), { a, z } = forward(net, spot.x, spot.y), { l, j } = selN, isOut = l === outLayer();
-    const key = [net.sizes.join(), l, j, playing, net.act, net.feats.map(f => f.k).join()].join('|');
+    const key = [net.sizes.join(), l, j, playing, net.act, net.feats.map(f => f.k).join(), nudgeOpen].join('|');
     const spotTxt = `Spot: x = ${fmt(spot.x)}, y = ${fmt(spot.y)} · ` + (spot.dot ? `${spot.dot.label ? 'blue' : 'orange'} ${spot.dot.train ? 'practice' : 'test'} dot` : 'not one of the dots');
     if (l === 0) {
       const f = net.feats[j];
@@ -941,33 +1130,62 @@ const TOUR = [
       inspKey = key; return;
     }
     const title = isOut ? 'Output neuron' : `Hidden layer ${l} · neuron ${j + 1}`;
+    const ids = Array.from({ length: net.sizes[l - 1] }, (_, i) => String(i)).concat('b');
+    const pname = i => (i === 'b' ? 'bias' : `${nodeName(l - 1, +i)} weight`);
+    const pid = i => (i === 'b' ? `b-${l}-${j}` : `w-${l}-${j}-${i}`);
     if (key !== inspKey) {
-      let rows = '';
-      for (let i = 0; i < net.sizes[l - 1]; i++) rows += `<tr><td>${nodeName(l - 1, i)}</td><td class="n" data-a="${i}"></td><td><input type="range" id="w-${l}-${j}-${i}" data-i="${i}" min="-8" max="8" step="0.05" aria-label="Weight from ${nodeName(l - 1, i)}" ${playing ? 'disabled' : ''}></td><td class="n" data-w="${i}"></td><td class="n" data-p="${i}"></td></tr>`;
-      rows += `<tr><td>bias</td><td></td><td><input type="range" id="b-${l}-${j}" data-i="b" min="-8" max="8" step="0.05" aria-label="Bias" ${playing ? 'disabled' : ''}></td><td class="n" data-w="b"></td><td class="n" data-p="b"></td></tr>`;
+      const dis = playing ? 'disabled' : '';
+      const row = i => {
+        const isB = i === 'b', lab = isB ? 'Bias' : `Weight from ${nodeName(l - 1, +i)}`;
+        return `<div class="wrow"><div class="wline"><span>${isB ? 'bias' : nodeName(l - 1, +i)}</span><span class="n"${isB ? '' : ` data-a="${i}"`}></span>
+          <span class="wval"><span class="chg" data-c="${i}"></span><input type="number" class="wnum" id="n${pid(i)}" data-i="${i}" min="-8" max="8" step="0.1" aria-label="${lab}, as a number" ${dis}></span><span class="n" data-p="${i}"></span></div>
+          <div class="wslide">${nudgeOpen ? `<button class="btn small nb" data-i="${i}" data-d="-1" ${dis}></button>` : `<button class="btn small stepb" data-i="${i}" data-d="-1" aria-label="${lab}: a little lower" ${dis}>−</button>`}<input type="range" id="${pid(i)}" data-i="${i}" min="-8" max="8" step="0.05" aria-label="${lab}" ${dis}>${nudgeOpen ? `<button class="btn small nb" data-i="${i}" data-d="1" ${dis}></button>` : `<button class="btn small stepb" data-i="${i}" data-d="1" aria-label="${lab}: a little higher" ${dis}>+</button>`}</div></div>`;
+      };
       box.innerHTML = `<div class="label">${title}</div><p class="hint" id="spottxt"></p>
         <p class="hint">Each neuron feeding into this one pushes on its activation level, up or down: that neuron's activation × the weight of their connection. The bias is a constant extra push.</p>
-        <table class="calc"><thead><tr><td class="label">from</td><td class="label n">activation</td><td class="label" colspan="2">× weight</td><td class="label n">= push</td></tr></thead>
-        <tbody>${rows}<tr class="total"><td colspan="4">total push</td><td class="n" id="ztot"></td></tr></tbody></table>
+        <div class="wgrid" id="wgrid"><div class="nudgebar" id="nudgebar" data-grp="nudge"><label><input type="checkbox" id="nudgeon"${nudgeOpen ? ' checked' : ''}> <b>Try a nudge</b></label>
+          ${nudgeOpen ? `<p class="hint">Average surprise on the practice dots now: <b id="nudgenow"></b>. Each row's <b>▼</b> and <b>▲</b> buttons show what it would become if that row's number went down or up by ${NUDGE}. Click one to make that nudge.${playing ? ' (Pause training first.)' : ''}</p>` : ''}</div>
+        <div class="whead"><span class="label">from</span><span class="label n">activation</span><span class="label n">× weight</span><span class="label n">= push</span></div>
+        ${ids.map(row).join('')}<div class="wtotal"><span>total push</span><span class="n" id="ztot"></span></div></div>
         <div class="result" id="actres"></div>
-        <p class="hint" id="slidehint">${playing ? 'Pause training to set these weights by hand.' : 'Drag a slider to set a weight by hand.'}</p>`;
-      box.querySelectorAll('input[type=range]').forEach(inp => inp.addEventListener('input', () => {
-        const v = parseFloat(inp.value), i = inp.dataset.i;
-        if (i === 'b') { net.b[l - 1][j] = v; if (v >= 2.5) biasHi = true; if (v <= -2.5) biasLo = true; } else net.W[l - 1][j][+i] = v;
-        handSet = true; markCustom(); dirty = true;
-      }));
+        <p class="hint" id="slidehint">${playing ? 'Pause training to set these numbers by hand.' : (nudgeOpen ? 'Untick Try a nudge to get the − and + buttons back.' : 'Set a number by hand: drag its slider, press − or +, or type in its box.')}</p>
+        <p class="hint" id="chgline" hidden></p>`;
+      box.querySelectorAll('input[type=range]').forEach(inp => inp.addEventListener('input', () => setParam(l, j, inp.dataset.i, parseFloat(inp.value))));
+      box.querySelectorAll('.wnum').forEach(inp => {
+        inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (isFinite(v)) setParam(l, j, inp.dataset.i, v); });
+        inp.addEventListener('blur', () => { dirty = true; });
+      });
+      box.querySelectorAll('.stepb').forEach(b => b.addEventListener('click', () => setParam(l, j, b.dataset.i, Math.round((getParam(l, j, b.dataset.i) + 0.1 * +b.dataset.d) * 100) / 100)));
+      box.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => { setParam(l, j, b.dataset.i, Math.round((getParam(l, j, b.dataset.i) + NUDGE * +b.dataset.d) * 1000) / 1000); nudges++; }));
+      $('#nudgeon').addEventListener('change', e => { nudgeOpen = e.target.checked; inspKey = ''; dirty = true; });
       inspKey = key;
     }
     $('#spottxt').textContent = spotTxt;
-    for (let i = 0; i < net.sizes[l - 1]; i++) {
-      const w = net.W[l - 1][j][i], av = a[l - 1][i];
-      box.querySelector(`[data-a="${i}"]`).textContent = fmt(av);
-      const inp = $(`#w-${l}-${j}-${i}`); if (document.activeElement !== inp) inp.value = w;
-      box.querySelector(`[data-w="${i}"]`).textContent = fmt(w);
+    const moved = [], dl = lastDelta && lastDelta.W[l - 1] && lastDelta.W[l - 1][j] ? lastDelta : null;
+    for (const i of ids) {
+      const isB = i === 'b', w = getParam(l, j, i), av = isB ? 1 : a[l - 1][+i];
+      if (!isB) box.querySelector(`[data-a="${i}"]`).textContent = fmt(av);
+      const inp = document.getElementById(pid(i)); if (document.activeElement !== inp) inp.value = w;
+      const ninp = document.getElementById('n' + pid(i)); if (document.activeElement !== ninp) ninp.value = w.toFixed(2);
       box.querySelector(`[data-p="${i}"]`).textContent = fmt(av * w);
+      const d = dl ? (isB ? dl.b[l - 1][j] : dl.W[l - 1][j][+i]) : 0, mark = box.querySelector(`[data-c="${i}"]`);
+      const glyph = Math.abs(d) < 1e-6 ? '' : d > 0 ? '▲' : '▼';
+      if (mark.textContent !== glyph) { mark.textContent = glyph; mark.title = glyph ? `The most recent practice moved this ${d > 0 ? 'up' : 'down'}` : ''; }
+      if (glyph) moved.push(`${pname(i)} ${d > 0 ? 'up' : 'down'} ${Math.abs(d) < 0.005 ? 'a hair' : Math.abs(d).toFixed(2)}`);
     }
-    const bv = net.b[l - 1][j], binp = $(`#b-${l}-${j}`); if (document.activeElement !== binp) binp.value = bv;
-    box.querySelector('[data-w="b"]').textContent = fmt(bv); box.querySelector('[data-p="b"]').textContent = fmt(bv);
+    const cl = $('#chgline'), showMoved = moved.length > 0 && (!touring || tourVis().has('score'));
+    cl.hidden = !showMoved; if (showMoved) cl.textContent = `${playing ? 'Training is moving these (▲ up, ▼ down)' : 'The last round of practice moved (▲ up, ▼ down)'}: ${moved.join(' · ')}.`;
+    if (nudgeOpen) {
+      const tp = trainPts(); $('#nudgenow').textContent = tp.length ? evaluate(net, tp).surprise.toFixed(2) : '–';
+      box.querySelectorAll('.nb').forEach(b => {
+        const i = b.dataset.i, v0 = getParam(l, j, i), v1 = Math.max(-8, Math.min(8, v0 + NUDGE * +b.dataset.d));
+        const put = v => { if (i === 'b') net.b[l - 1][j] = v; else net.W[l - 1][j][+i] = v; };
+        put(v1); const s = tp.length ? evaluate(net, tp).surprise : NaN; put(v0);
+        const txt = (+b.dataset.d > 0 ? '▲ ' : '▼ ') + (isNaN(s) ? '–' : s.toFixed(2)); if (b.textContent !== txt) b.textContent = txt;
+        b.disabled = playing || v1 === v0;
+        b.setAttribute('aria-label', `${pname(i)} ${+b.dataset.d > 0 ? 'up' : 'down'} ${NUDGE}: average surprise would become ${isNaN(s) ? 'unknown' : s.toFixed(2)}`);
+      });
+    }
     $('#ztot').textContent = fmt(z[l][j]);
     const out = a[l][j];
     let res;
@@ -990,7 +1208,7 @@ const TOUR = [
     const tr = evaluate(net, trainPts()), te = evaluate(net, testPts());
     $('#trS').textContent = isNaN(tr.surprise) ? '–' : tr.surprise.toFixed(2); $('#trR').textContent = pct(tr.right);
     $('#teS').textContent = isNaN(te.surprise) ? '–' : te.surprise.toFixed(2); $('#teR').textContent = pct(te.right);
-    $('#teLine').hidden = !showTest; $('#scorelbl').textContent = touring && !tourVis().has('train') ? 'Dots' : 'Practice dots';
+    $('#teLine').hidden = !showTest; $('#scorelbl').textContent = touring && !tourVis().has('score') ? 'Dots' : 'Practice dots';
     const cv = $('#chart'), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; const d = sizeCanvas(cv, W, H), ctx = cv.getContext('2d');
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     const top = 6, bot = H - 14, maxY = Math.max(1.3, ...history.map(h => Math.min(4, Math.max(h.tr || 0, showTest ? h.te || 0 : 0))));
@@ -1092,18 +1310,70 @@ const TOUR = [
     act: (l, j, x, y) => forward(net, x, y).a[l][j],
     right: () => evaluate(net, trainPts()).right,
     seenBias: () => biasHi && biasLo,
+    // v5 additions, used by the hints and the nudge chapter
+    get nudges() { return nudges; }, get s0() { return stepS0; }, get playing() { return playing; }, get biasHi() { return biasHi; }, get biasLo() { return biasLo; },
+    surprise: () => evaluate(net, trainPts()).surprise,
+    wrong: () => trainPts().filter(p => verdict(predict(net, p.x, p.y)) !== p.label).length,
+    sel: (l, j) => selN.l === l && selN.j === j,
+    moved: (l, j, i) => { const d = lastDelta; return d && d.W[l - 1] && d.W[l - 1][j] ? (i === 'b' ? d.b[l - 1][j] : d.W[l - 1][j][i]) : 0; }, // how far the last practice moved one number
+    zero() { net.W = net.W.map(Wl => Wl.map(r => r.map(() => 0))); net.b = net.b.map(bl => bl.map(() => 0)); rounds = 0; history = []; handSet = false; lastDelta = null; refNet = null; record(); dirty = true; inspKey = ''; },
+    fmt, pct,
   };
   const curStep = () => TOUR[tourCh].steps[tourStep];
-  function tourVis() { return new Set(touring ? (curStep().show || []) : []); }
-  function enterStep(ch, st) {
-    tourCh = ch; tourStep = st; tourPassed = false; tourKey = ''; tourScroll = true; clicks = 0; resets = 0; biasHi = false; biasLo = false;
-    const s = curStep(); if (s.setup) s.setup(api);
-    if (!tourVis().has('train')) setPlaying(false);
-    dirty = true; inspKey = ''; structKey = '';
+  function tourVis() {
+    if (!touring) return new Set(); if (tourDone) return new Set(ALL);
+    const v = new Set(curStep().show || []); if (v.has('train')) v.add('score'); // the Train buttons always bring the surprise readout with them
+    return v;
   }
-  function startTour(ch = 0) { touring = true; $('#tour').hidden = false; $('#legend').open = false; enterStep(Math.max(0, Math.min(TOUR.length - 1, ch)), 0); }
+  function resetStepState() { tourPassed = false; stepSkipped = false; tourKey = ''; tourScroll = true; clicks = 0; resets = 0; nudges = 0; biasHi = false; biasLo = false; }
+  function enterStep(ch, st) {
+    tourDone = false; tourCh = ch; tourStep = st; resetStepState();
+    const s = curStep(); if (s.setup) s.setup(api);
+    nudgeOpen = !!s.nudgeOpen;
+    if (!tourVis().has('train')) setPlaying(false);
+    stepS0 = evaluate(net, trainPts()).surprise;
+    dirty = true; inspKey = ''; structKey = ''; saveProgress();
+  }
+  const clampCh = ch => Math.max(0, Math.min(TOUR.length - 1, ch | 0));
+  function startTour(ch = 0) { touring = true; $('#tour').hidden = false; $('#legend').open = false; enterStep(clampCh(ch), 0); }
+  // ---- progress is kept in this browser, so a student can stop and come back
+  const STEP_TOTAL = TOUR.reduce((n, c) => n + c.steps.length, 0);
+  function loadSaved() { try { const o = JSON.parse(localStorage.getItem(SAVE_KEY)); return o && o.v === 5 ? o : null; } catch (e) { return null; } }
+  function saveProgress() {
+    try {
+      if (touring && !tourDone && net) savedPos = { ch: tourCh, st: tourStep, code: encodeState(cfg, net, rounds), maps: showMaps, test: showTest, sel: [selN.l, selN.j], hand: handSet };
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 5, pos: savedPos, steps: prog.steps, skipped: prog.skipped, ms: Math.round(prog.ms), done: prog.done, finishedAt: prog.finishedAt }));
+    } catch (e) {}
+  }
+  // Put the tour back where it was: mid-chapter, restore the network as it stood; if that fails, start the chapter again.
+  function resumeTour(pos) {
+    touring = true; tourDone = false; $('#tour').hidden = false; $('#legend').open = false;
+    const ch = clampCh(pos.ch), st = Math.max(0, Math.min(TOUR[ch].steps.length - 1, pos.st | 0));
+    let ok = false;
+    if (st > 0 && pos.code) {
+      try {
+        const { cfg: c, rounds: r, weights } = decodeState(pos.code); applyState(c, r, weights);
+        showMaps = !!pos.maps; showTest = !!pos.test; handSet = !!pos.hand;
+        if (pos.sel && pos.sel[0] <= outLayer() && pos.sel[1] < net.sizes[pos.sel[0]]) selN = { l: pos.sel[0], j: pos.sel[1] };
+        syncControls(); tourCh = ch; tourStep = st; resetStepState();
+        nudgeOpen = !!curStep().nudgeOpen; stepS0 = evaluate(net, trainPts()).surprise;
+        dirty = true; inspKey = ''; structKey = ''; ok = true;
+      } catch (e) {}
+    }
+    if (!ok) enterStep(ch, 0);
+  }
+  function markStep() {
+    const k = tourCh + ':' + tourStep, drop = (arr, v) => arr.filter(x => x !== v);
+    if (stepSkipped) { prog.steps = drop(prog.steps, k); if (!prog.skipped.includes(k)) prog.skipped.push(k); }
+    else { prog.skipped = drop(prog.skipped, k); if (!prog.steps.includes(k)) prog.steps.push(k); }
+  }
+  function finishTour() { tourDone = true; prog.done = true; prog.finishedAt = Date.now(); setPlaying(false); tourKey = ''; dirty = true; structKey = ''; saveProgress(); window.scrollTo({ top: 0 }); }
+  function completionNote() {
+    const mins = Math.max(1, Math.round(prog.ms / 60000)), when = new Date(prog.finishedAt || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return `Dots and Weights tour finished ${when} · ${prog.steps.length} of ${STEP_TOTAL} steps done · ${prog.skipped.length} skipped · about ${mins} min active`;
+  }
   function clearHighlight() { document.querySelectorAll('.focus').forEach(e => e.classList.remove('focus')); document.querySelectorAll('.dim').forEach(e => e.classList.remove('dim')); $('#badge').hidden = true; }
-  function leaveTour() { touring = false; $('#tour').hidden = true; $('#legend').open = true; clearHighlight(); dirty = true; structKey = ''; }
+  function leaveTour() { saveProgress(); touring = false; tourDone = false; $('#tour').hidden = true; $('#legend').open = true; clearHighlight(); dirty = true; structKey = ''; inspKey = ''; }
   let badgeTarget = null;
   function positionBadge() {
     const bd = $('#badge'); if (!badgeTarget || !touring) { bd.hidden = true; return; }
@@ -1120,12 +1390,26 @@ const TOUR = [
     document.querySelectorAll('[data-grp]').forEach(el => { el.hidden = touring ? !vis.has(el.dataset.grp) : el.dataset.grp === 'never' ? false : false; });
     clearHighlight(); badgeTarget = null;
     if (!touring) return;
+    $('#tourend').hidden = !tourDone; ['#tourtext', '#tournav', '#tourwait'].forEach(q => { $(q).hidden = tourDone; });
+    $('#tour').classList.toggle('first', !tourDone && tourCh === 0 && tourStep === 0);
+    if (tourDone) {
+      if (tourKey !== 'done') {
+        tourKey = 'done'; $('#tourdone').hidden = true; $('#tourn').textContent = 'finished';
+        $('#tourbar i').style.width = '100%'; $('#tourbar').setAttribute('aria-valuenow', '100');
+        const sk = prog.skipped.length, mins = Math.max(1, Math.round(prog.ms / 60000));
+        $('#tourendmsg').innerHTML = `You did <b>${prog.steps.length} of the ${STEP_TOTAL} steps</b>${sk ? ` and skipped ${sk}` : ''}, in about <b>${mins} ${mins === 1 ? 'minute' : 'minutes'}</b> of active time. Everything is unlocked now: the <b>Start from</b> menu at the top has the setups we'll use in class. If you're asked to show that you finished, copy the note below.`;
+        $('#tournote').value = completionNote();
+      }
+      return;
+    }
     const s = curStep(), key = tourCh + ':' + tourStep;
     const noticeHTML = () => (typeof s.notice === 'function' ? s.notice(api) : s.notice || '');
     if (key !== tourKey) {
       tourKey = key;
       $('#tourchap').value = String(tourCh);
-      $('#tourn').textContent = `step ${tourStep + 1} of ${TOUR[tourCh].steps.length}`;
+      $('#tourn').textContent = `Part ${TOUR[tourCh].part || 1} of ${PARTS.length} · step ${tourStep + 1} of ${TOUR[tourCh].steps.length}`;
+      const before = TOUR.slice(0, tourCh).reduce((n, c) => n + c.steps.length, 0) + tourStep, pc = Math.round(100 * before / STEP_TOTAL);
+      $('#tourbar i').style.width = pc + '%'; $('#tourbar').setAttribute('aria-valuenow', String(pc));
       $('#tourtext').innerHTML = s.t;
       const td = $('#tourdone'); delete td.dataset.last;
       if (s.notice) { td.innerHTML = typeof s.notice === 'function' ? (s.reserve || s.notice(api)) : s.notice; td.hidden = false; td.style.visibility = 'hidden'; }
@@ -1134,10 +1418,13 @@ const TOUR = [
       const last = tourCh === TOUR.length - 1 && tourStep === TOUR[tourCh].steps.length - 1;
       $('#tournext').textContent = last ? 'Finish' : tourStep === TOUR[tourCh].steps.length - 1 ? 'Next chapter' : 'Next';
     }
-    if (!tourPassed && (!s.check || s.check(api))) tourPassed = true;
+    if (!tourPassed && (!s.check || s.check(api))) { tourPassed = true; saveProgress(); }
     if (tourPassed && s.notice) { const td = $('#tourdone'), h = noticeHTML(); if (typeof s.notice === 'function' && td.dataset.last !== h) { td.innerHTML = h; td.dataset.last = h; } td.hidden = false; td.style.visibility = 'visible'; }
     $('#tournext').disabled = !tourPassed;
-    $('#tourwait').textContent = tourPassed ? '' : 'Do the highlighted step to go on.';
+    // while Next is locked, say what is still missing (a step's own hint if it has one)
+    const tw = $('#tourwait'), wait = tourPassed ? '' : (s.hint && s.hint(api)) || 'Do the highlighted step to go on.';
+    if (tw.textContent !== wait) tw.textContent = wait;
+    tw.classList.toggle('gated', !!s.check);
     $('#tourskip').hidden = tourPassed;
     const targets = [].concat(s.target || []).flatMap(sel => [...document.querySelectorAll(sel)]).filter(e => !e.closest('[hidden]'));
     targets.forEach(e => e.classList.add('focus'));
@@ -1149,9 +1436,10 @@ const TOUR = [
     if (tourScroll && targets.length) { tourScroll = false; const el = targets[0]; const r = el.getBoundingClientRect(), tb = $('#tour').getBoundingClientRect(); if (r.top < tb.bottom + 40 || r.bottom > innerHeight - 10) window.scrollBy({ top: r.top - tb.bottom - 60, behavior: 'smooth' }); }
   }
   function tourNext() {
+    markStep();
     if (tourStep < TOUR[tourCh].steps.length - 1) enterStep(tourCh, tourStep + 1);
     else if (tourCh < TOUR.length - 1) enterStep(tourCh + 1, 0);
-    else leaveTour();
+    else finishTour();
   }
   function tourBack() {
     if (tourStep > 0) { tourStep--; tourPassed = true; tourKey = ''; tourScroll = true; dirty = true; }
@@ -1159,13 +1447,26 @@ const TOUR = [
   }
 
   function wire() {
-    $('#tourchap').innerHTML = TOUR.map((c, i) => `<option value="${i}">${i} · ${c.ch}</option>`).join('');
+    $('#tourchap').innerHTML = PARTS.map((pt, k) => `<optgroup label="${pt.label}">${TOUR.map((c, i) => ((c.part || 1) === k + 1 ? `<option value="${i}">${i} · ${c.ch}</option>` : '')).join('')}</optgroup>`).join('');
     $('#tourchap').addEventListener('change', e => enterStep(+e.target.value, 0));
     $('#tournext').addEventListener('click', tourNext);
     $('#tourback').addEventListener('click', tourBack);
-    $('#tourskip').addEventListener('click', () => { tourPassed = true; dirty = true; });
+    $('#tourskip').addEventListener('click', () => { tourPassed = true; stepSkipped = true; dirty = true; });
     $('#tourexit').addEventListener('click', leaveTour);
-    $('#tourstart').addEventListener('click', () => { startTour(0); window.scrollTo({ top: 0 }); });
+    $('#tourstart').addEventListener('click', () => {
+      if (!prog.done && savedPos && (savedPos.ch > 0 || savedPos.st > 0)) { resumeTour(savedPos); toast('Back where you left off. The chapter menu takes you anywhere else in the tour.'); }
+      else startTour(0);
+      window.scrollTo({ top: 0 });
+    });
+    $('#tourexplore').addEventListener('click', leaveTour);
+    $('#tourreturn').addEventListener('click', () => enterStep(TOUR.length - 1, TOUR[TOUR.length - 1].steps.length - 1));
+    $('#tournotecopy').addEventListener('click', () => {
+      const note = $('#tournote'), fallback = () => { note.focus(); note.select(); toast('Select the note and copy it.'); };
+      try { navigator.clipboard.writeText(note.value).then(() => toast('Completion note copied.'), fallback); } catch (e) { fallback(); }
+    });
+    ['pointerdown', 'keydown', 'input', 'wheel'].forEach(ev => document.addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true }));
+    window.addEventListener('pagehide', saveProgress);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveProgress(); });
     const ps = $('#preset'); ps.innerHTML = '<option value="">Your own setup</option>' + PRESETS.map(p => `<option value="${p.key}">${p.name}</option>`).join('');
     ps.addEventListener('change', () => { if (ps.value) { loadPreset(ps.value); try { if (location.hostname.endsWith('github.io')) window.history.replaceState(null, '', '#' + ps.value); else location.hash = ps.value; } catch (e) {} } });
     $('#dataset').innerHTML = DATASET_KEYS.map(k => `<option value="${k}">${DATASETS[k].name}</option>`).join('');
@@ -1197,7 +1498,8 @@ const TOUR = [
     });
     $('#plot').addEventListener('click', e => {
       const r = e.currentTarget.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = 1 - ((e.clientY - r.top) / r.height) * 2;
-      const near = nearestDot(x, y, 14 / r.width * 2); spot = near ? { x: near.x, y: near.y, dot: near } : { x, y, dot: null }; clicks++; dirty = true;
+      const reach = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 24 : 14; // fingers are less exact than mouse pointers
+      const near = nearestDot(x, y, reach / r.width * 2); spot = near ? { x: near.x, y: near.y, dot: near } : { x, y, dot: null }; clicks++; dirty = true;
     });
     $('#shuffle').addEventListener('click', () => { shuffleHidden(net, Math.random); handSet = false; dirty = true; inspKey = ''; markCustom(); toast('Hidden neurons shuffled, weights and all. Every prediction is exactly the same; the list of weights is not.'); });
     const copyText = (text, ok) => { const fallback = () => { const ci = $('#codein'); ci.value = text; ci.focus(); ci.select(); toast('Copy the code from the box below.'); }; try { navigator.clipboard.writeText(text).then(() => toast(ok), fallback); } catch (e) { fallback(); } };
@@ -1232,9 +1534,13 @@ const TOUR = [
   }
 
   function frame(t) {
+    const dt = Math.min(1000, Math.max(0, t - lastFrameT)); lastFrameT = t;
+    if (touring && !tourDone && performance.now() - lastInput < 90000) prog.ms += dt; // time with the tour open and the student doing something
     if (playing) {
+      if (!refNet) { refNet = copyW(); refT = t; }
       if (speed === 'slow') { if (t - lastSlow > 280) { doRound(); lastSlow = t; } }
       else { const k = speed === 'fast' ? 5 : 1; for (let i = 0; i < k; i++) doRound(); }
+      if (t - refT > 450) { lastDelta = diffW(refNet); refNet = copyW(); refT = t; }
     }
     if (dirty) { dirty = false; render(); }
     requestAnimationFrame(frame);
@@ -1245,11 +1551,20 @@ const TOUR = [
   let loaded = false;
   if (h.startsWith('net-')) { try { loadCode(h); loaded = true; } catch (e) {} }
   if (!loaded && PRESETS.some(p => p.key === h)) { loadPreset(h); loaded = true; }
-  if (!loaded) { loadPreset('watch-it-learn'); const m = h.match(/^tour-?(\d+)?$/); startTour(m && m[1] ? +m[1] : 0); }
+  const sv = loadSaved();
+  if (sv) { savedPos = sv.pos || null; prog = { steps: sv.steps || [], skipped: sv.skipped || [], ms: sv.ms || 0, done: !!sv.done, finishedAt: sv.finishedAt || 0 }; }
+  lastInput = performance.now();
+  if (!loaded) {
+    loadPreset('watch-it-learn'); const m = h.match(/^tour-?(\d+)?$/);
+    if (m) startTour(m[1] ? +m[1] : 0);                    // a link straight to the tour or to one of its chapters
+    else if (prog.done) { /* finished on an earlier visit: open ready to explore; the Guided tour button starts it again */ }
+    else if (savedPos && (savedPos.ch > 0 || savedPos.st > 0)) { resumeTour(savedPos); toast(`Welcome back. Picking up where you left off: chapter ${tourCh}, step ${tourStep + 1}.`); }
+    else startTour(0);
+  }
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (PRESETS.some(p => p.key === k) && $('#preset').value !== k) loadPreset(k); });
   document.fonts && document.fonts.ready.then(() => { dirty = true; keptDirty = true; });
   requestAnimationFrame(frame);
-  window.__netlab = { get net() { return net; }, get rounds() { return rounds; }, loadPreset, doRound, api, tourNext, startTour, get tour() { return { touring, tourCh, tourStep, tourPassed }; } };
+  window.__netlab = { get net() { return net; }, get rounds() { return rounds; }, loadPreset, doRound, api, tourNext, startTour, get tour() { return { touring, tourCh, tourStep, tourPassed, tourDone }; }, get prog() { return prog; }, get lastDelta() { return lastDelta; }, saveProgress };
 })();
 
 </script>
