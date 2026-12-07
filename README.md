@@ -14,7 +14,9 @@ All tools are standalone HTML files with no external dependencies. Open any `.ht
 
 ### Testimony
 
-- **[Testimony & Speaker Reliability](testimony-tool.html)** — Model how sincerity, competence, and priors shape what we learn from what others say.
+- **[Testimony & Speaker Reliability](testimony-tool.html)** — Model how sincerity, competence, and priors shape what we learn from what others say. Includes one-click presets for the Session 2 handout figures.
+- **[The Fragility of Independence](fragility-combo.html)** — Add concordant witnesses and watch confidence in their independence erode, as a common cause comes to explain their agreement.
+- **[Fragility of Independence: Eikosogram Sequence](fragility-sequence.html)** — The same model shown as a sequence of diagrams at 0, 1, 2, 4, 8 and 15 witnesses; useful for projecting or handouts.
 
 ### Schelling on Segregation
 

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independence Fragility — Eikosogram Sequence</title>
+<style>
+  body { margin: 0; padding: 0; background: #fff; }
+  .bayes-fs {
+    box-sizing: border-box;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #222; max-width: 1050px;
+    margin: 0 auto; padding: 24px 16px; line-height: 1.4;
+  }
+  .bayes-fs *, .bayes-fs *::before, .bayes-fs *::after { box-sizing: border-box; }
+  .bayes-fs h2 {
+    font-size: 1.35em; text-align: center; margin: 0 0 4px 0;
+    font-weight: normal; line-height: 1.3;
+  }
+  .bayes-fs .fs-subtitle {
+    text-align: center; font-size: 0.88em; color: #666; margin: 0 0 18px 0;
+  }
+
+  /* Controls */
+  .bayes-fs .fs-controls {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-bottom: 20px; justify-content: center;
+  }
+  .bayes-fs .fs-control-group {
+    flex: 1 1 170px; max-width: 210px; min-width: 150px;
+  }
+  .bayes-fs .fs-control-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .bayes-fs .fs-control-label { font-size: 0.82em; margin: 0; }
+  .bayes-fs .fs-control-value {
+    font-size: 0.82em; font-family: 'Courier New', monospace;
+    color: #2a5da8; min-width: 36px; text-align: right;
+  }
+  .bayes-fs input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; background: #ddd;
+    border-radius: 4px; outline: none; cursor: pointer;
+    margin: 3px 0 0 0; padding: 0;
+  }
+  .bayes-fs input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; background: #2a5da8;
+    border-radius: 50%; cursor: pointer;
+  }
+  .bayes-fs input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; background: #2a5da8;
+    border-radius: 50%; cursor: pointer; border: none;
+  }
+
+  /* Eikosogram grid */
+  .bayes-fs .fs-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-bottom: 18px;
+  }
+  .bayes-fs .fs-eiko-cell {
+    flex: 0 0 155px; text-align: center;
+  }
+  .bayes-fs .fs-eiko-cell svg {
+    display: block; width: 155px; height: auto; margin: 0 auto;
+  }
+  .bayes-fs .fs-eiko-label {
+    font-size: 0.85em; font-weight: bold; color: #333; margin: 4px 0 2px;
+  }
+  .bayes-fs .fs-eiko-post {
+    font-size: 0.82em; color: #555;
+  }
+  .bayes-fs .fs-eiko-post strong {
+    font-family: 'Courier New', monospace; color: #2a5da8;
+  }
+  .bayes-fs .fs-eiko-ind {
+    font-size: 0.75em; color: #888;
+  }
+  .bayes-fs .fs-eiko-ind strong {
+    font-family: 'Courier New', monospace; color: #888;
+  }
+
+  /* Legend */
+  .bayes-fs .fs-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 20px;
+    justify-content: center; margin-bottom: 14px;
+    font-size: 0.82em; color: #555;
+  }
+  .bayes-fs .fs-legend-item {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .bayes-fs .fs-legend-swatch {
+    width: 16px; height: 12px; border-radius: 2px; border: 1px solid #aaa;
+  }
+
+  /* Arrow annotation */
+  .bayes-fs .fs-annotation {
+    text-align: center; font-size: 0.85em; color: #666;
+    margin-bottom: 14px; font-style: italic;
+  }
+
+  /* Info */
+  .bayes-fs .fs-info {
+    background: #f0f4f8; border-radius: 8px;
+    padding: 14px 16px; font-size: 0.84em;
+    line-height: 1.5; color: #444;
+  }
+  .bayes-fs .fs-info strong { color: #222; }
+
+  @media (max-width: 600px) {
+    .bayes-fs .fs-eiko-cell { flex: 0 0 130px; }
+    .bayes-fs .fs-eiko-cell svg { width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bayes-fs">
+
+<h2>Concordant Testimony: Eikosogram Sequence</h2>
+<p class="fs-subtitle">As more witnesses agree, probability mass migrates from ¬H∧Independent to ¬H∧Common Cause</p>
+
+<div class="fs-controls">
+  <div class="fs-control-group">
+    <div class="fs-control-header">
+      <span class="fs-control-label">Prior <em>c</em>(H)</span>
+      <span class="fs-control-value" id="fs-ph-disp">0.10</span>
+    </div>
+    <input type="range" id="fs-ph-sl" min="0.01" max="0.5" step="0.01" value="0.10">
+  </div>
+  <div class="fs-control-group">
+    <div class="fs-control-header">
+      <span class="fs-control-label"><em>c</em>(Independent)</span>
+      <span class="fs-control-value" id="fs-pi-disp">0.80</span>
+    </div>
+    <input type="range" id="fs-pi-sl" min="0.05" max="0.99" step="0.01" value="0.80">
+  </div>
+  <div class="fs-control-group">
+    <div class="fs-control-header">
+      <span class="fs-control-label">Reliability <em>r</em></span>
+      <span class="fs-control-value" id="fs-r-disp">0.85</span>
+    </div>
+    <input type="range" id="fs-r-sl" min="0.55" max="0.99" step="0.01" value="0.85">
+  </div>
+  <div class="fs-control-group">
+    <div class="fs-control-header">
+      <span class="fs-control-label"><em>c</em>(agree | CC, ¬H)</span>
+      <span class="fs-control-value" id="fs-q-disp">0.95</span>
+    </div>
+    <input type="range" id="fs-q-sl" min="0.5" max="1.0" step="0.01" value="0.95">
+  </div>
+</div>
+
+<div class="fs-legend">
+  <div class="fs-legend-item"><span class="fs-legend-swatch" style="background:#4a7ab5;opacity:0.75"></span> H ∧ all say H</div>
+  <div class="fs-legend-item"><span class="fs-legend-swatch" style="background:#4a8a6a;opacity:0.65"></span> ¬H∧Ind ∧ all say H</div>
+  <div class="fs-legend-item"><span class="fs-legend-swatch" style="background:#d4863a;opacity:0.75"></span> ¬H∧CC ∧ all say H</div>
+  <div class="fs-legend-item"><span class="fs-legend-swatch" style="background:#ddd"></span> not all say H</div>
+</div>
+
+<div class="fs-annotation" id="fs-annotation">
+  Column widths = priors (fixed) &nbsp;|&nbsp; Heights = <em>c</em>(all say H | hypothesis)
+</div>
+
+<div class="fs-grid" id="fs-grid">
+  <!-- filled by JS -->
+</div>
+
+<div class="fs-info">
+  <strong>Reading this sequence:</strong> Each eikosogram has three columns — H, ¬H∧Independent, and
+  ¬H∧Common Cause — with widths fixed at the prior probabilities. The <em>height</em> of the shaded
+  (colored) region in each column shows the likelihood of all witnesses agreeing, given that hypothesis.
+  Watch the ¬H∧Ind column: its shaded region shrinks exponentially as concordant witnesses pile up
+  (unanimous agreement is very unlikely if they're independent and wrong). Meanwhile the ¬H∧CC column
+  stays tall — a common cause easily explains unanimous agreement. The <strong>posterior</strong>
+  <em>c</em>(H | data) is the fraction of the total shaded area belonging to the H column. It rises
+  initially but then falls back as the common-cause explanation absorbs most of the probability.
+</div>
+
+</div>
+
+<script>
+(function() {
+  var S = { pH: 0.10, pI: 0.80, r: 0.85, q: 0.95 };
+  var ns = [0, 1, 2, 4, 8, 15];
+
+  /* ---- MATH ---- */
+  function compute(n) {
+    var rn = n === 0 ? 1 : Math.pow(S.r, n);
+    var fn = n === 0 ? 1 : Math.pow(1 - S.r, n);
+    var q  = n === 0 ? 1 : S.q;
+
+    var hi = rn * S.pH * S.pI;
+    var hc = q  * S.pH * (1 - S.pI);
+    var ni = fn * (1 - S.pH) * S.pI;
+    var nc = q  * (1 - S.pH) * (1 - S.pI);
+    var z  = hi + hc + ni + nc;
+
+    return {
+      postH:   (hi + hc) / z,
+      postNHI: ni / z,
+      postNHC: nc / z,
+      postInd: (hi + ni) / z,
+      likH:    S.pI * rn + (1 - S.pI) * q,
+      likNHI:  fn,
+      likNHC:  q
+    };
+  }
+
+  function fmt(v) {
+    if (v >= 0.9995) return '\u2248 1';
+    if (v <= 0.0005) return '\u2248 0';
+    if (v < 0.01) return v.toFixed(3);
+    if (v < 0.1) return v.toFixed(3);
+    return v.toFixed(2);
+  }
+  function fmt2(v) { return v.toFixed(2); }
+
+  /* ---- DRAW ONE EIKOSOGRAM ---- */
+  function drawOneEiko(n) {
+    var c = compute(n);
+    var ox = 24, oy = 6, W = 110, H = 150;
+
+    var wH = W * S.pH;
+    var wI = W * (1 - S.pH) * S.pI;
+    var wC = W * (1 - S.pH) * (1 - S.pI);
+
+    var hH = H * c.likH;
+    var hI = H * c.likNHI;
+    var hC = H * c.likNHC;
+
+    var html = '';
+
+    var cols = [
+      { x: ox,        w: wH, hTop: hH, topFill: '#4a7ab5', topOp: 0.75, botFill: '#d4dfe9', botOp: 0.25, label: 'H' },
+      { x: ox + wH,   w: wI, hTop: hI, topFill: '#4a8a6a', topOp: 0.65, botFill: '#c5ddd0', botOp: 0.2, label: '\u00acH\u2227I' },
+      { x: ox+wH+wI,  w: wC, hTop: hC, topFill: '#d4863a', topOp: 0.75, botFill: '#edd5c0', botOp: 0.2, label: '\u00acH\u2227C' }
+    ];
+
+    for (var i = 0; i < cols.length; i++) {
+      var cl = cols[i];
+      if (cl.w < 0.3) continue;
+
+      if (cl.hTop > 0.3) {
+        html += '<rect x="'+cl.x+'" y="'+oy+'" width="'+cl.w+'" height="'+cl.hTop+
+          '" fill="'+cl.topFill+'" fill-opacity="'+cl.topOp+'"/>';
+      }
+      var botH = H - cl.hTop;
+      if (botH > 0.3) {
+        html += '<rect x="'+cl.x+'" y="'+(oy+cl.hTop)+'" width="'+cl.w+'" height="'+botH+
+          '" fill="'+cl.botFill+'" fill-opacity="'+cl.botOp+'"/>';
+      }
+      html += '<rect x="'+cl.x+'" y="'+oy+'" width="'+cl.w+'" height="'+H+'" fill="none" stroke="#666" stroke-width="1"/>';
+
+      if (cl.hTop > 1 && botH > 1) {
+        html += '<line x1="'+cl.x+'" y1="'+(oy+cl.hTop)+'" x2="'+(cl.x+cl.w)+'" y2="'+(oy+cl.hTop)+'" stroke="#666" stroke-width="0.7" stroke-dasharray="2,2"/>';
+      }
+
+      /* Tiny area label if room */
+      var area = (cl.w/W) * (cl.hTop/H);
+      if (cl.w > 10 && cl.hTop > 14) {
+        var cx = cl.x + cl.w/2, cy = oy + cl.hTop/2 + 3;
+        var tc = cl.topOp > 0.5 ? 'rgba(255,255,255,0.9)' : '#555';
+        html += '<text x="'+cx+'" y="'+cy+'" text-anchor="middle" font-family="Courier New,monospace" font-size="9.5" fill="'+tc+'" style="pointer-events:none">'+fmt(area)+'</text>';
+      }
+    }
+
+    /* Column labels below */
+    if (n === 0) {
+      if (wH > 4)
+        html += '<text x="'+(ox+wH/2)+'" y="'+(oy+H+12)+'" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#555">H</text>';
+      if (wI > 8)
+        html += '<text x="'+(ox+wH+wI/2)+'" y="'+(oy+H+12)+'" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#555">\u00acH\u2227I</text>';
+      if (wC > 8)
+        html += '<text x="'+(ox+wH+wI+wC/2)+'" y="'+(oy+H+12)+'" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#555">\u00acH\u2227C</text>';
+    }
+
+    return '<svg viewBox="0 0 160 '+(H+oy+16)+'" preserveAspectRatio="xMidYMid meet">' + html + '</svg>';
+  }
+
+  /* ---- RENDER ALL ---- */
+  function renderAll() {
+    var grid = document.getElementById('fs-grid');
+    var html = '';
+    for (var i = 0; i < ns.length; i++) {
+      var n = ns[i];
+      var c = compute(n);
+      html += '<div class="fs-eiko-cell">';
+      html += '<div class="fs-eiko-label">n = '+n+'</div>';
+      html += drawOneEiko(n);
+      html += '<div class="fs-eiko-post"><em>c</em>(H) = <strong>'+fmt(c.postH)+'</strong></div>';
+      html += '<div class="fs-eiko-ind"><em>c</em>(Ind) = <strong>'+fmt(c.postInd)+'</strong></div>';
+      html += '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  /* ---- SLIDER SYNC ---- */
+  function syncParams() {
+    S.pH = parseFloat(document.getElementById('fs-ph-sl').value);
+    S.pI = parseFloat(document.getElementById('fs-pi-sl').value);
+    S.r  = parseFloat(document.getElementById('fs-r-sl').value);
+    S.q  = parseFloat(document.getElementById('fs-q-sl').value);
+    document.getElementById('fs-ph-disp').textContent = fmt2(S.pH);
+    document.getElementById('fs-pi-disp').textContent = fmt2(S.pI);
+    document.getElementById('fs-r-disp').textContent = fmt2(S.r);
+    document.getElementById('fs-q-disp').textContent = fmt2(S.q);
+    renderAll();
+  }
+
+  document.getElementById('fs-ph-sl').addEventListener('input', syncParams);
+  document.getElementById('fs-pi-sl').addEventListener('input', syncParams);
+  document.getElementById('fs-r-sl').addEventListener('input', syncParams);
+  document.getElementById('fs-q-sl').addEventListener('input', syncParams);
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fragility of Independence</title>
+<style>
+  body { margin: 0; padding: 0; background: #fff; }
+  .bayes-if {
+    box-sizing: border-box;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #222; max-width: 900px;
+    margin: 0 auto; padding: 24px 20px; line-height: 1.4;
+  }
+  .bayes-if *, .bayes-if *::before, .bayes-if *::after { box-sizing: border-box; }
+  .bayes-if h2 {
+    font-size: 1.4em; text-align: center; margin: 0 0 4px 0;
+    font-weight: normal; line-height: 1.3;
+  }
+  .bayes-if .if-subtitle {
+    text-align: center; font-size: 0.9em; color: #666; margin: 0 0 18px 0;
+  }
+
+  /* Controls */
+  .bayes-if .if-controls {
+    display: flex; flex-wrap: wrap; gap: 10px 20px;
+    margin-bottom: 18px; justify-content: center;
+  }
+  .bayes-if .if-control-group {
+    flex: 1 1 180px; max-width: 220px; min-width: 160px;
+  }
+  .bayes-if .if-control-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .bayes-if .if-control-label { font-size: 0.85em; margin: 0; }
+  .bayes-if .if-control-value {
+    font-size: 0.85em; font-family: 'Courier New', monospace;
+    color: #2a5da8; min-width: 40px; text-align: right;
+  }
+  .bayes-if input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 7px; background: #ddd;
+    border-radius: 4px; outline: none; cursor: pointer;
+    margin: 3px 0 0 0; padding: 0;
+  }
+  .bayes-if input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; background: #2a5da8;
+    border-radius: 50%; cursor: pointer;
+  }
+  .bayes-if input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: #2a5da8;
+    border-radius: 50%; cursor: pointer; border: none;
+  }
+
+  /* Chart */
+  .bayes-if .if-chart-wrap {
+    margin-bottom: 8px;
+  }
+  .bayes-if .if-chart-wrap svg {
+    display: block; width: 100%; height: auto;
+  }
+
+  /* Witness control */
+  .bayes-if .if-witness-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap; justify-content: center;
+  }
+  .bayes-if .if-witness-bar span { font-size: 0.95em; }
+  .bayes-if .if-witness-bar strong { color: #2a5da8; font-size: 1.1em; }
+  .bayes-if .if-witness-bar input[type="range"] { flex: 1 1 200px; max-width: 350px; }
+  .bayes-if .if-wbtn {
+    font-family: Georgia, serif; font-size: 0.85em;
+    padding: 4px 14px; border: 1px solid #ccc; border-radius: 14px;
+    background: white; cursor: pointer; color: #444; transition: 0.15s;
+  }
+  .bayes-if .if-wbtn:hover { border-color: #2a5da8; color: #2a5da8; }
+
+  /* Eikosogram */
+  .bayes-if .if-eiko-section {
+    display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;
+    justify-content: center; margin-bottom: 16px;
+  }
+  .bayes-if .if-eiko-wrap {
+    flex: 0 1 420px;
+  }
+  .bayes-if .if-eiko-wrap svg {
+    display: block; width: 100%; max-width: 420px; height: auto;
+  }
+  .bayes-if .if-eiko-caption {
+    text-align: center; font-size: 0.9em; color: #555; margin-top: 6px;
+  }
+  .bayes-if .if-eiko-post {
+    text-align: center; font-size: 1.05em; margin: 8px 0 0;
+  }
+  .bayes-if .if-eiko-post strong {
+    font-family: 'Courier New', monospace; font-size: 1.3em; color: #2a5da8;
+  }
+
+  /* Stats panel beside eikosogram */
+  .bayes-if .if-stats {
+    flex: 0 1 260px; min-width: 200px;
+    background: #f8f9fb; border: 1px solid #e0e4ea; border-radius: 8px;
+    padding: 14px 16px; font-size: 0.88em; line-height: 1.7;
+  }
+  .bayes-if .if-stats .if-stat-label { color: #666; }
+  .bayes-if .if-stats .if-stat-val {
+    font-family: 'Courier New', monospace; font-weight: bold;
+  }
+  .bayes-if .if-stat-h { color: #2a5da8; }
+  .bayes-if .if-stat-naive { color: #7aaddd; }
+  .bayes-if .if-stat-ind { color: #888; }
+  .bayes-if .if-stat-cc { color: #d4760a; }
+
+  /* Info panel */
+  .bayes-if .if-info {
+    background: #f0f4f8; border-radius: 8px;
+    padding: 14px 16px; font-size: 0.85em;
+    line-height: 1.5; color: #444;
+  }
+  .bayes-if .if-info strong { color: #222; }
+
+  @media (max-width: 700px) {
+    .bayes-if { padding: 14px 12px; }
+    .bayes-if h2 { font-size: 1.2em; }
+    .bayes-if .if-controls { gap: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bayes-if">
+
+<h2>The Fragility of Independence</h2>
+<p class="if-subtitle">When concordant testimony erodes confidence in independence</p>
+
+<div class="if-controls">
+  <div class="if-control-group">
+    <div class="if-control-header">
+      <span class="if-control-label">Prior <em>c</em>(H)</span>
+      <span class="if-control-value" id="if-ph-disp">0.10</span>
+    </div>
+    <input type="range" id="if-ph-sl" min="0.01" max="0.5" step="0.01" value="0.10">
+  </div>
+  <div class="if-control-group">
+    <div class="if-control-header">
+      <span class="if-control-label">Prior <em>c</em>(Independent)</span>
+      <span class="if-control-value" id="if-pi-disp">0.80</span>
+    </div>
+    <input type="range" id="if-pi-sl" min="0.05" max="0.99" step="0.01" value="0.80">
+  </div>
+  <div class="if-control-group">
+    <div class="if-control-header">
+      <span class="if-control-label">Reliability <em>r</em></span>
+      <span class="if-control-value" id="if-r-disp">0.85</span>
+    </div>
+    <input type="range" id="if-r-sl" min="0.55" max="0.99" step="0.01" value="0.85">
+  </div>
+  <div class="if-control-group">
+    <div class="if-control-header">
+      <span class="if-control-label"><em>c</em>(agree | CC, ¬H)</span>
+      <span class="if-control-value" id="if-q-disp">0.95</span>
+    </div>
+    <input type="range" id="if-q-sl" min="0.5" max="1.0" step="0.01" value="0.95">
+  </div>
+</div>
+
+<div class="if-chart-wrap">
+  <svg id="if-chart" viewBox="0 0 700 310"></svg>
+</div>
+
+<div class="if-witness-bar">
+  <span>Concordant witnesses: <strong id="if-n-disp">0</strong></span>
+  <input type="range" id="if-n-sl" min="0" max="15" step="1" value="0">
+  <span style="display:flex;gap:8px"><button class="if-wbtn" onclick="ifAddW()">+ Witness</button>
+  <button class="if-wbtn" onclick="ifRemW()">− Witness</button></span>
+</div>
+
+<div class="if-eiko-section">
+  <div class="if-eiko-wrap">
+    <svg id="if-eiko" viewBox="0 0 420 320"></svg>
+    <div class="if-eiko-caption">
+      Column widths = priors &nbsp;|&nbsp; Heights = <em>c</em>(all say H | hypothesis)
+    </div>
+  </div>
+  <div class="if-stats" id="if-stats">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<div class="if-info">
+  <strong>Model:</strong> Each witness independently reports correctly with probability <em>r</em> (given H true)
+  or incorrectly with probability <em>r</em> (given H false). Under a <strong>common cause</strong>
+  (joke, shared source, conspiracy), all witnesses agree on H with probability <em>q</em> regardless
+  of whether H is true. As concordant witnesses accumulate, the independence assumption becomes
+  increasingly strained — the unanimous agreement is better explained by a common cause, which
+  <em>undermines the evidential force</em> of the testimony. The blue dashed line shows what would
+  happen if independence were guaranteed; the solid line shows what actually happens when your
+  confidence in independence is itself subject to update.
+</div>
+
+</div>
+
+<script>
+(function() {
+  var S = { pH: 0.10, pI: 0.80, r: 0.85, q: 0.95, n: 0, maxN: 15 };
+
+  /* ---- MATH ---- */
+  function compute(n) {
+    var rn = n === 0 ? 1 : Math.pow(S.r, n);
+    var fn = n === 0 ? 1 : Math.pow(1 - S.r, n);
+    var q  = n === 0 ? 1 : S.q;
+
+    /* Four-way unnormalized posteriors */
+    var hi = rn * S.pH * S.pI;
+    var hc = q  * S.pH * (1 - S.pI);
+    var ni = fn * (1 - S.pH) * S.pI;
+    var nc = q  * (1 - S.pH) * (1 - S.pI);
+    var z  = hi + hc + ni + nc;
+
+    return {
+      postH:   (hi + hc) / z,
+      postNHI: ni / z,
+      postNHC: nc / z,
+      postInd: (hi + ni) / z,
+      /* Eikosogram likelihoods (three-column) */
+      likH:   S.pI * rn + (1 - S.pI) * q,
+      likNHI: fn,
+      likNHC: q
+    };
+  }
+  function computeNaive(n) {
+    var rn = Math.pow(S.r, n);
+    var fn = Math.pow(1 - S.r, n);
+    var num = rn * S.pH;
+    var den = num + fn * (1 - S.pH);
+    return den === 0 ? 0 : num / den;
+  }
+
+  /* ---- FORMATTING ---- */
+  function fmt(v) {
+    if (v >= 0.9995) return '\u2248 1';
+    if (v <= 0.0005) return '\u2248 0';
+    if (v < 0.01) return v.toFixed(4);
+    if (v < 0.1) return v.toFixed(3);
+    return v.toFixed(2);
+  }
+  function fmt2(v) { return v.toFixed(2); }
+
+  /* ---- CHART ---- */
+  var CL = 62, CR = 34, CT = 18, CB = 36;
+  var CW = 700, CH = 310;
+  var PW = CW - CL - CR, PH = CH - CT - CB;
+
+  function toX(n) { return CL + n * PW / S.maxN; }
+  function toY(v) { return CT + (1 - v) * PH; }
+
+  function drawChart() {
+    var svg = document.getElementById('if-chart');
+    var h = '';
+
+    /* Background */
+    h += '<rect x="'+CL+'" y="'+CT+'" width="'+PW+'" height="'+PH+'" fill="#fafbfd" stroke="#ccc" stroke-width="0.5"/>';
+
+    /* Grid lines */
+    for (var g = 0; g <= 4; g++) {
+      var gy = toY(g * 0.25);
+      h += '<line x1="'+CL+'" y1="'+gy+'" x2="'+(CL+PW)+'" y2="'+gy+'" stroke="#e8e8ec" stroke-width="0.8"/>';
+      h += '<text x="'+(CL-6)+'" y="'+(gy+4)+'" text-anchor="end" font-family="Courier New,monospace" font-size="11" fill="#888">'+(g*0.25).toFixed(2)+'</text>';
+    }
+    /* Y = 1 line */
+    h += '<line x1="'+CL+'" y1="'+toY(1)+'" x2="'+(CL+PW)+'" y2="'+toY(1)+'" stroke="#e8e8ec" stroke-width="0.8"/>';
+    h += '<text x="'+(CL-6)+'" y="'+(toY(1)+4)+'" text-anchor="end" font-family="Courier New,monospace" font-size="11" fill="#888">1.00</text>';
+
+    /* X axis ticks */
+    for (var x = 0; x <= S.maxN; x++) {
+      var xx = toX(x);
+      if (x % 5 === 0 || x === 1) {
+        h += '<text x="'+xx+'" y="'+(CT+PH+18)+'" text-anchor="middle" font-family="Courier New,monospace" font-size="11" fill="#888">'+x+'</text>';
+      }
+      h += '<line x1="'+xx+'" y1="'+(CT+PH)+'" x2="'+xx+'" y2="'+(CT+PH+4)+'" stroke="#bbb" stroke-width="0.8"/>';
+    }
+
+    /* Axis labels */
+    h += '<text x="'+(CL+PW/2)+'" y="'+(CH-2)+'" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#555">number of concordant witnesses</text>';
+    h += '<text x="14" y="'+(CT+PH/2)+'" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#555" transform="rotate(-90,14,'+(CT+PH/2)+')">credence</text>';
+
+    /* Prior line */
+    var priorY = toY(S.pH);
+    h += '<line x1="'+CL+'" y1="'+priorY+'" x2="'+(CL+PW)+'" y2="'+priorY+'" stroke="#bbb" stroke-width="1" stroke-dasharray="3,4"/>';
+    h += '<text x="'+(CL+PW+3)+'" y="'+(priorY+3)+'" font-family="Georgia,serif" font-size="9" fill="#aaa">prior</text>';
+
+    /* Compute trajectories */
+    var naive = [], actual = [], indep = [];
+    for (var n = 0; n <= S.maxN; n++) {
+      naive.push(computeNaive(n));
+      var c = compute(n);
+      actual.push(c.postH);
+      indep.push(c.postInd);
+    }
+
+    /* Draw polylines */
+    function polyline(data, color, dash, width) {
+      var pts = [];
+      for (var i = 0; i <= S.maxN; i++) {
+        pts.push(toX(i).toFixed(1)+','+toY(data[i]).toFixed(1));
+      }
+      var da = dash ? ' stroke-dasharray="'+dash+'"' : '';
+      return '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"'+da+' stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+
+    /* c(Ind) - gray dashed */
+    h += polyline(indep, '#aaa', '4,4', 1.8);
+    /* Naive c(H) - light blue dashed */
+    h += polyline(naive, '#7aaddd', '6,4', 2.2);
+    /* Actual c(H) - bold blue solid */
+    h += polyline(actual, '#2a5da8', null, 2.8);
+
+    /* Data point dots */
+    for (var i = 0; i <= S.maxN; i++) {
+      h += '<circle cx="'+toX(i)+'" cy="'+toY(actual[i])+'" r="2.5" fill="#2a5da8" opacity="0.6"/>';
+      h += '<circle cx="'+toX(i)+'" cy="'+toY(naive[i])+'" r="2" fill="#7aaddd" opacity="0.5"/>';
+    }
+
+    /* Vertical marker at current n */
+    var mx = toX(S.n);
+    h += '<line x1="'+mx+'" y1="'+CT+'" x2="'+mx+'" y2="'+(CT+PH)+'" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.7"/>';
+    /* Crosshair dots */
+    h += '<circle cx="'+mx+'" cy="'+toY(actual[S.n])+'" r="5" fill="#2a5da8" stroke="white" stroke-width="1.5"/>';
+    h += '<circle cx="'+mx+'" cy="'+toY(naive[S.n])+'" r="4" fill="#7aaddd" stroke="white" stroke-width="1.5"/>';
+    h += '<circle cx="'+mx+'" cy="'+toY(indep[S.n])+'" r="3.5" fill="#aaa" stroke="white" stroke-width="1.5"/>';
+
+    /* Legend */
+    var lx = CL + 14, ly = CT + 14;
+    h += '<rect x="'+(lx-4)+'" y="'+(ly-4)+'" width="190" height="56" fill="white" fill-opacity="0.85" stroke="#ddd" stroke-width="0.5" rx="4"/>';
+    h += '<line x1="'+lx+'" y1="'+(ly+5)+'" x2="'+(lx+24)+'" y2="'+(ly+5)+'" stroke="#2a5da8" stroke-width="2.5"/>';
+    h += '<text x="'+(lx+30)+'" y="'+(ly+9)+'" font-family="Georgia,serif" font-size="10.5" fill="#333">c(H) allowing common cause</text>';
+    h += '<line x1="'+lx+'" y1="'+(ly+22)+'" x2="'+(lx+24)+'" y2="'+(ly+22)+'" stroke="#7aaddd" stroke-width="2" stroke-dasharray="5,3"/>';
+    h += '<text x="'+(lx+30)+'" y="'+(ly+26)+'" font-family="Georgia,serif" font-size="10.5" fill="#333">c(H) assuming independence</text>';
+    h += '<line x1="'+lx+'" y1="'+(ly+39)+'" x2="'+(lx+24)+'" y2="'+(ly+39)+'" stroke="#aaa" stroke-width="1.5" stroke-dasharray="3,3"/>';
+    h += '<text x="'+(lx+30)+'" y="'+(ly+43)+'" font-family="Georgia,serif" font-size="10.5" fill="#555">c(Independent)</text>';
+
+    svg.innerHTML = h;
+  }
+
+  /* ---- EIKOSOGRAM ---- */
+  function drawEiko() {
+    var svg = document.getElementById('if-eiko');
+    var c = compute(S.n);
+    var ox = 40, oy = 12, W = 320, H = 260;
+
+    /* Column widths (proportional to priors) */
+    var wH = W * S.pH;
+    var wI = W * (1 - S.pH) * S.pI;
+    var wC = W * (1 - S.pH) * (1 - S.pI);
+
+    /* Heights (likelihoods) */
+    var hH = H * c.likH;
+    var hI = H * c.likNHI;
+    var hC = H * c.likNHC;
+
+    var html = '';
+
+    /* Column colors: "all say H" region vs "not all say H" region */
+    var cols = [
+      { x: ox,        w: wH, hTop: hH, topFill: '#4a7ab5', topOp: 0.75, botFill: '#d4dfe9', botOp: 0.3, label: 'H', prior: S.pH },
+      { x: ox + wH,   w: wI, hTop: hI, topFill: '#4a8a6a', topOp: 0.65, botFill: '#c5ddd0', botOp: 0.25, label: '\u00acH \u2227 Ind', prior: (1-S.pH)*S.pI },
+      { x: ox+wH+wI,  w: wC, hTop: hC, topFill: '#d4863a', topOp: 0.75, botFill: '#edd5c0', botOp: 0.25, label: '\u00acH \u2227 CC', prior: (1-S.pH)*(1-S.pI) }
+    ];
+
+    for (var i = 0; i < cols.length; i++) {
+      var cl = cols[i];
+      if (cl.w < 0.5) continue;
+
+      /* "All say H" region (top) */
+      if (cl.hTop > 0.5) {
+        html += '<rect x="'+cl.x+'" y="'+oy+'" width="'+cl.w+'" height="'+cl.hTop+
+          '" fill="'+cl.topFill+'" fill-opacity="'+cl.topOp+'"/>';
+      }
+      /* "Not all say H" region (bottom) */
+      var botH = H - cl.hTop;
+      if (botH > 0.5) {
+        html += '<rect x="'+cl.x+'" y="'+(oy+cl.hTop)+'" width="'+cl.w+'" height="'+botH+
+          '" fill="'+cl.botFill+'" fill-opacity="'+cl.botOp+'"/>';
+      }
+
+      /* Outline */
+      html += '<rect x="'+cl.x+'" y="'+oy+'" width="'+cl.w+'" height="'+H+'" fill="none" stroke="#555" stroke-width="1.2"/>';
+
+      /* Dividing line between top/bottom */
+      if (cl.hTop > 1 && botH > 1) {
+        html += '<line x1="'+cl.x+'" y1="'+(oy+cl.hTop)+'" x2="'+(cl.x+cl.w)+'" y2="'+(oy+cl.hTop)+'" stroke="#555" stroke-width="1" stroke-dasharray="3,3"/>';
+      }
+
+      /* Column label */
+      var cx = cl.x + cl.w / 2;
+      if (cl.w > 14) {
+        html += '<text x="'+cx+'" y="'+(oy+H+16)+'" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#333">'+cl.label+'</text>';
+        html += '<text x="'+cx+'" y="'+(oy+H+29)+'" text-anchor="middle" font-family="Courier New,monospace" font-size="10" fill="#888">'+fmt2(cl.prior)+'</text>';
+      }
+
+      /* Area label in top region */
+      var area = cl.prior * (cl.hTop / H);
+      if (cl.w > 24 && cl.hTop > 24) {
+        var tc = cl.topOp > 0.5 ? '#fff' : '#555';
+        html += '<text x="'+cx+'" y="'+(oy + cl.hTop/2 + 4)+'" text-anchor="middle" font-family="Courier New,monospace" font-size="'+(cl.w>40?'12':'10')+'" fill="'+tc+'" style="pointer-events:none">'+fmt(area)+'</text>';
+      }
+
+      /* Height label (likelihood) on the left/right */
+      if (i === 0 && cl.hTop > 16) {
+        html += '<text x="'+(cl.x-4)+'" y="'+(oy+cl.hTop/2+4)+'" text-anchor="end" font-family="Courier New,monospace" font-size="10" fill="#4a7ab5">'+fmt2(cl.hTop/H)+'</text>';
+      }
+      if (i === 2 && cl.hTop > 16) {
+        html += '<text x="'+(cl.x+cl.w+4)+'" y="'+(oy+cl.hTop/2+4)+'" text-anchor="start" font-family="Courier New,monospace" font-size="10" fill="#d4760a">'+fmt2(cl.hTop/H)+'</text>';
+      }
+    }
+
+    /* "all say H" bracket at top */
+    html += '<text x="'+(ox+W+4)+'" y="'+(oy+6)+'" text-anchor="start" font-family="Georgia,serif" font-size="9.5" fill="#555" font-style="italic">all say H</text>';
+    html += '<text x="'+(ox+W+4)+'" y="'+(oy+H-4)+'" text-anchor="start" font-family="Georgia,serif" font-size="9.5" fill="#aaa" font-style="italic">not all</text>';
+
+    /* "says H" strip marker: bracket showing H's fraction */
+    /* Draw a thin colored bar above the eikosogram showing posterior proportion */
+    if (S.n > 0) {
+      var postH = c.postH;
+      var barY = oy - 8;
+      html += '<rect x="'+ox+'" y="'+barY+'" width="'+(W*postH)+'" height="5" fill="#2a5da8" fill-opacity="0.6" rx="2"/>';
+      html += '<rect x="'+(ox+W*postH)+'" y="'+barY+'" width="'+(W*(1-postH))+'" height="5" fill="#ddd" fill-opacity="0.5" rx="2"/>';
+    }
+
+    svg.innerHTML = html;
+  }
+
+  /* ---- STATS PANEL ---- */
+  function updateStats() {
+    var c = compute(S.n);
+    var naive = computeNaive(S.n);
+    var el = document.getElementById('if-stats');
+    var h = '<div style="font-size:0.95em;font-weight:bold;margin-bottom:8px;color:#333">n = '+S.n+' witnesses</div>';
+
+    h += '<div><span class="if-stat-label"><em>c</em>(H) with CC possibility:</span><br>';
+    h += '<span class="if-stat-val if-stat-h" style="font-size:1.4em">'+fmt(c.postH)+'</span></div>';
+
+    h += '<div style="margin-top:6px"><span class="if-stat-label"><em>c</em>(H) assuming independence:</span><br>';
+    h += '<span class="if-stat-val if-stat-naive">'+fmt(naive)+'</span></div>';
+
+    h += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e0e4ea">';
+    h += '<span class="if-stat-label"><em>c</em>(Independent | data):</span><br>';
+    h += '<span class="if-stat-val if-stat-ind">'+fmt(c.postInd)+'</span>';
+    h += ' <span style="color:#aaa;font-size:0.85em">(was '+fmt2(S.pI)+')</span></div>';
+
+    h += '<div style="margin-top:6px"><span class="if-stat-label"><em>c</em>(\u00acH \u2227 CC | data):</span><br>';
+    h += '<span class="if-stat-val if-stat-cc">'+fmt(c.postNHC)+'</span></div>';
+
+    h += '<div style="margin-top:6px"><span class="if-stat-label"><em>c</em>(\u00acH \u2227 Ind | data):</span><br>';
+    h += '<span class="if-stat-val" style="color:#4a8a6a">'+fmt(c.postNHI)+'</span></div>';
+
+    if (S.n > 0) {
+      var gap = naive - c.postH;
+      h += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e0e4ea;color:#666;font-size:0.9em">';
+      h += 'Independence assumption inflates<br><em>c</em>(H) by <strong style="color:#c0392b">'+fmt2(gap)+'</strong></div>';
+    }
+
+    el.innerHTML = h;
+  }
+
+  /* ---- UPDATE ---- */
+  function update() {
+    drawChart();
+    drawEiko();
+    updateStats();
+    document.getElementById('if-n-disp').textContent = S.n;
+  }
+
+  /* ---- SLIDER SYNC ---- */
+  function syncParams() {
+    S.pH = parseFloat(document.getElementById('if-ph-sl').value);
+    S.pI = parseFloat(document.getElementById('if-pi-sl').value);
+    S.r  = parseFloat(document.getElementById('if-r-sl').value);
+    S.q  = parseFloat(document.getElementById('if-q-sl').value);
+    document.getElementById('if-ph-disp').textContent = fmt2(S.pH);
+    document.getElementById('if-pi-disp').textContent = fmt2(S.pI);
+    document.getElementById('if-r-disp').textContent = fmt2(S.r);
+    document.getElementById('if-q-disp').textContent = fmt2(S.q);
+    update();
+  }
+  function syncN() {
+    S.n = parseInt(document.getElementById('if-n-sl').value);
+    update();
+  }
+
+  window.ifAddW = function() {
+    if (S.n < S.maxN) { S.n++; document.getElementById('if-n-sl').value = S.n; update(); }
+  };
+  window.ifRemW = function() {
+    if (S.n > 0) { S.n--; document.getElementById('if-n-sl').value = S.n; update(); }
+  };
+
+  /* ---- INIT ---- */
+  document.getElementById('if-ph-sl').addEventListener('input', syncParams);
+  document.getElementById('if-pi-sl').addEventListener('input', syncParams);
+  document.getElementById('if-r-sl').addEventListener('input', syncParams);
+  document.getElementById('if-q-sl').addEventListener('input', syncParams);
+  document.getElementById('if-n-sl').addEventListener('input', syncN);
+  update();
+})();
+</script>
+</body>
+</html>
