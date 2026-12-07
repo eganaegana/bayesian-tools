@@ -35,10 +35,12 @@ All tools are standalone HTML files with no external dependencies. Open any `.ht
   - [Student guide](guides/journalist-fairness-guide.docx)
 
 
-### Philosophy of Mind (Phil 329)
+### Moved elsewhere
 
-- **[Exam 1 Practice](phil329-exam1-practice/)** — Deals a fresh set of short questions (true/false, multiple choice, fill-in) grouped by topic, from the same pool the real exam is drawn from; grades itself. The question pool is `phil329-exam1-practice/bank.json`.
-- **[Dots and Weights](dots-and-weights/)** — A small neural network learns to sort blue dots from orange ones. Opens in a guided tour (one neuron set by hand → hidden layers → training); presets for class activities in the "Start from" menu.
+The Phil 329 materials moved out of this repo in December 2026, history included. Their old addresses here now forward to the new ones.
+
+- **Dots and Weights** → [ai-mind-tools](https://github.com/eganaegana/ai-mind-tools)
+- **Exam 1 and Exam 2 Practice** → [phil329-materials](https://github.com/eganaegana/phil329-materials)
 
 ## Student Guides
 
